@@ -27,7 +27,7 @@ for (const entry of summary.tools) {
   for (const v of suite.vectors) {
     assert.ok(v.id && !seenIds.has(v.id), `${entry.slug}: duplicate or empty vector id ${v.id}`);
     seenIds.add(v.id);
-    assert.ok(v.input !== undefined || v.args !== undefined, `${entry.slug}/${v.id}: missing input/args`);
+    assert.ok(v.input !== undefined || v.args !== undefined || v.setup !== undefined, `${entry.slug}/${v.id}: missing input/args/setup`);
     assert.ok(v.expected !== undefined || Array.isArray(v.assertions), `${entry.slug}/${v.id}: missing expected/assertions`);
   }
   totalVectors += suite.vectors.length;

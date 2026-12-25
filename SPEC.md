@@ -29,6 +29,6 @@ Each entry in `vectors[]` contains:
 - `label` (string): Human-readable scenario summary.
 - `notes` (string): Rationale or regulatory/edge-case context.
 - `fn` (string, optional): Solver entrypoint override when a tool exposes multiple pure functions.
-- `input` (object) or `args` (array): Deterministic input payload passed to the solver.
+- `input` (object), `args` (array), or `setup` (object): Deterministic input payload passed to the solver.
 - `expected` (object, optional): Partial deep-equality object expected in the solver result.
 - `assertions` (array, optional): Structured assertions with `{ path, op, value }` where `op` is one of `eq`, `equals`, `gt`, `gte`, `lt`, `lte`, `length`, `includes`, or `truthy`.
