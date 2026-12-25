@@ -1,0 +1,788 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "cbpmid",
+  "toolId": "2-09",
+  "slug": "cbpmid",
+  "name": "Batch CBP MID Code Generator & 19 CFR 102 Validator",
+  "entrypoint": "generateMidBatch",
+  "methodology": "Applies Unicode NFKD normalization and 19 CFR Part 102 Appendix construction rules in volatile browser RAM: 2-char ISO2 country code (or mandatory Canadian XA-XY province prefix), first 3 letters of first two qualifying manufacturer name words (skipping stop-words), up to 4 digits of the largest street number, and 3-char city prefix (with city-state overrides). Performs reverse MID parsing and ACE firm dictionary collision checks.",
+  "limitations": "Formatting and collision-screening helper per 19 CFR Part 102 Appendix only; does not query live CBP ACE portals or replace licensed customs broker verification.",
+  "disclaimer": "Formatting aid per 19 CFR Part 102 Appendix only—does not constitute legal/customs brokerage advice. Verify MIDs in CBP ACE and consult a licensed customs broker before filing CBP Form 3461/7501 or FDA Prior Notice.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "19 CFR Part 102 Appendix (eCFR)",
+      "url": "https://www.ecfr.gov/current/title-19/chapter-I/part-102"
+    },
+    {
+      "label": "US CBP Automated Commercial Environment (ACE)",
+      "url": "https://www.cbp.gov/trade/automated"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "cbpmid-edge-01",
+      "description": "19 CFR Part 102 edge vector: CA NL/NF->XW, HK city-state override, P.O. Box thousands-comma street number, and distinct-supplier altStrippedMid collision.",
+      "fn": "generateMidBatch",
+      "args": [
+        [
+          {
+            "company": "Atlantic Marine Supply",
+            "address": "88 Harbour Dr",
+            "city": "St. John's",
+            "country": "CA",
+            "province": "NL"
+          },
+          {
+            "company": "Cabot Fisheries Ltd.",
+            "address": "14 Water St",
+            "city": "Corner Brook",
+            "country": "Canada",
+            "province": "NF"
+          },
+          {
+            "company": "Pacific Harbor Logistics",
+            "address": "Unit 5 Industrial Park",
+            "city": "Hong Kong",
+            "country": "HK",
+            "province": ""
+          },
+          {
+            "company": "Bavaria Fasteners GmbH",
+            "address": "P.O. Box 1,234",
+            "city": "Munich",
+            "country": "DE",
+            "province": ""
+          },
+          {
+            "company": "Apex Corp Textiles",
+            "address": "500 Factory Rd",
+            "city": "Shenzhen",
+            "country": "CN",
+            "province": ""
+          },
+          {
+            "company": "Apex Corporation Trading",
+            "address": "500 Commerce Ave",
+            "city": "Shenzhen",
+            "country": "CN",
+            "province": ""
+          }
+        ],
+        {
+          "strict19CFR102": true
+        }
+      ],
+      "expected": {
+        "summary": {
+          "totalRows": 6,
+          "validCount": 6,
+          "errorCount": 0,
+          "ambiguityCount": 3,
+          "collisionRowCount": 2,
+          "collisionGroupCount": 1
+        },
+        "collisions": [
+          {
+            "groupId": "C1",
+            "mid": "CNAPECOR500SHE",
+            "rowNumbers": [
+              5,
+              6
+            ],
+            "distinctSupplierCount": 2
+          }
+        ],
+        "results": [
+          {
+            "mid": "XWATLMAR88STJ",
+            "countryCode": "XW",
+            "iso2": "CA",
+            "isValid": true,
+            "collisionAlert": false
+          },
+          {
+            "mid": "XWCABFIS14COR",
+            "countryCode": "XW",
+            "iso2": "CA",
+            "isValid": true,
+            "collisionAlert": false
+          },
+          {
+            "mid": "HKPACHAR5HON",
+            "countryCode": "HK",
+            "cityPart": "HON",
+            "isValid": true
+          },
+          {
+            "mid": "DEBAVFAS1234MUN",
+            "countryCode": "DE",
+            "streetPart": "1234",
+            "isValid": true,
+            "ambiguities": [
+              "AMBIGUITY_PO_BOX"
+            ]
+          },
+          {
+            "mid": "CNAPECOR500SHE",
+            "altStrippedMid": "CNAPETEX500SHE",
+            "collisionAlert": true,
+            "collisionGroup": "C1",
+            "flags": [
+              "COLLISION_ALERT",
+              "AMBIGUITY_CORP_SUFFIX"
+            ]
+          },
+          {
+            "mid": "CNAPECOR500SHE",
+            "altStrippedMid": "CNAPETRA500SHE",
+            "collisionAlert": true,
+            "collisionGroup": "C1",
+            "flags": [
+              "COLLISION_ALERT",
+              "AMBIGUITY_CORP_SUFFIX"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cbpmid-ca-provinces-02",
+      "description": "All 13 Canadian XA-XY province/territory mappings (including NL/NF/Terre-Neuve-et-Labrador -> XW, PQ -> XQ), A.B.C./X-Y-Z initial collapse, and ERROR_MISSING_CA_PROVINCE.",
+      "fn": "generateMidBatch",
+      "args": [
+        [
+          {
+            "company": "Alberta Oils",
+            "address": "100 Oil Rd",
+            "city": "Calgary",
+            "country": "CA",
+            "province": "AB"
+          },
+          {
+            "company": "Fundy Timber",
+            "address": "20 Bay St",
+            "city": "Moncton",
+            "country": "CA",
+            "province": "NB"
+          },
+          {
+            "company": "Pacific Timber",
+            "address": "30 Cedar Ave",
+            "city": "Vancouver",
+            "country": "CA",
+            "province": "BC"
+          },
+          {
+            "company": "Prairie Grain",
+            "address": "40 Wheat Ln",
+            "city": "Winnipeg",
+            "country": "CA",
+            "province": "MB"
+          },
+          {
+            "company": "Halifax Marine",
+            "address": "50 Dock Rd",
+            "city": "Halifax",
+            "country": "CA",
+            "province": "NS"
+          },
+          {
+            "company": "A.B.C. Manufacturing Inc.",
+            "address": "232 Main St, Suite 1,234",
+            "city": "Toronto",
+            "country": "CA",
+            "province": "ON"
+          },
+          {
+            "company": "Island Potato",
+            "address": "60 Farm Rd",
+            "city": "Charlottetown",
+            "country": "CA",
+            "province": "PEI"
+          },
+          {
+            "company": "X-Y-Z Industries",
+            "address": "45 Rue Saint-Jean",
+            "city": "Québec",
+            "country": "CA",
+            "province": "PQ"
+          },
+          {
+            "company": "Regina Potash",
+            "address": "70 Mine Rd",
+            "city": "Regina",
+            "country": "CA",
+            "province": "SK"
+          },
+          {
+            "company": "Aurora Mining",
+            "address": "80 Ice Rd",
+            "city": "Yellowknife",
+            "country": "CA",
+            "province": "NWT"
+          },
+          {
+            "company": "Arctic Goods",
+            "address": "90 Tundra Way",
+            "city": "Iqaluit",
+            "country": "CA",
+            "province": "NU"
+          },
+          {
+            "company": "Labrador Ore",
+            "address": "110 Rock Rd",
+            "city": "Labrador City",
+            "country": "CA",
+            "province": "Terre-Neuve-et-Labrador"
+          },
+          {
+            "company": "Klondike Gold",
+            "address": "120 Creek Rd",
+            "city": "Whitehorse",
+            "country": "CA",
+            "province": "YK"
+          },
+          {
+            "company": "Maple Missing Prov Ltd",
+            "address": "400 King St",
+            "city": "Ottawa",
+            "country": "CA",
+            "province": ""
+          }
+        ],
+        {
+          "strict19CFR102": true
+        }
+      ],
+      "expected": {
+        "summary": {
+          "totalRows": 14,
+          "validCount": 13,
+          "errorCount": 1,
+          "ambiguityCount": 1,
+          "collisionRowCount": 0,
+          "collisionGroupCount": 0
+        },
+        "results": [
+          {
+            "mid": "XAALBOIL100CAL",
+            "countryCode": "XA"
+          },
+          {
+            "mid": "XBFUNTIM20MON",
+            "countryCode": "XB"
+          },
+          {
+            "mid": "XCPACTIM30VAN",
+            "countryCode": "XC"
+          },
+          {
+            "mid": "XMPRAGRA40WIN",
+            "countryCode": "XM"
+          },
+          {
+            "mid": "XNHALMAR50HAL",
+            "countryCode": "XN"
+          },
+          {
+            "mid": "XOABCMAN1234TOR",
+            "countryCode": "XO",
+            "namePart": "ABCMAN",
+            "streetPart": "1234"
+          },
+          {
+            "mid": "XPISLPOT60CHA",
+            "countryCode": "XP"
+          },
+          {
+            "mid": "XQXYZIND45QUE",
+            "countryCode": "XQ",
+            "namePart": "XYZIND",
+            "cityPart": "QUE",
+            "flags": [
+              "AMBIGUITY_NON_ASCII_TRANSLITERATED"
+            ]
+          },
+          {
+            "mid": "XSREGPOT70REG",
+            "countryCode": "XS"
+          },
+          {
+            "mid": "XTAURMIN80YEL",
+            "countryCode": "XT"
+          },
+          {
+            "mid": "XVARCGOO90IQA",
+            "countryCode": "XV"
+          },
+          {
+            "mid": "XWLABORE110LAB",
+            "countryCode": "XW"
+          },
+          {
+            "mid": "XYKLOGOL120WHI",
+            "countryCode": "XY"
+          },
+          {
+            "mid": "",
+            "isValid": false,
+            "countryCode": "",
+            "iso2": "CA",
+            "errors": [
+              "ERROR_MISSING_CA_PROVINCE"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cbpmid-citystates-nfkd-03",
+      "description": "HON/SIN/MAC city-state overrides (explicit & blank-city defaults) plus NFKD Latin transliteration (ß->SS, Æ->AE, Ø->O, Ł->L, Å->A) and untransliterable non-ASCII handling.",
+      "fn": "generateMidBatch",
+      "args": [
+        [
+          {
+            "company": "Victoria Peak Apparels",
+            "address": "12 Connaught Rd",
+            "city": "Hong Kong SAR",
+            "country": "HK"
+          },
+          {
+            "company": "Kowloon Blank City Ltd",
+            "address": "88 Nathan Rd",
+            "city": "",
+            "country": "Hong Kong"
+          },
+          {
+            "company": "Merlion Precision Pte Ltd",
+            "address": "88 Jurong Port Rd",
+            "city": "Singapore",
+            "country": "SG"
+          },
+          {
+            "company": "Marina Blank City Co",
+            "address": "10 Tuas Ave",
+            "city": "",
+            "country": "Singapore"
+          },
+          {
+            "company": "Pearl River Textiles S.A.",
+            "address": "120 Avenida da Amizade",
+            "city": "Macao",
+            "country": "MO"
+          },
+          {
+            "company": "Cotai Blank City Co",
+            "address": "55 Estrada",
+            "city": "",
+            "country": "Macau SAR"
+          },
+          {
+            "company": "Müller Präzision GmbH",
+            "address": "Königstraße 42",
+            "city": "Stuttgart",
+            "country": "DE"
+          },
+          {
+            "company": "Ægir & Øresund Søfart",
+            "address": "Åboulevard 10",
+            "city": "København",
+            "country": "DK"
+          },
+          {
+            "company": "Łódź Włókno Sp",
+            "address": "ul. Piotrkowska 99",
+            "city": "Łódź",
+            "country": "PL"
+          },
+          {
+            "company": "Shenzhen 深圳 Textiles",
+            "address": "100 Factory Rd",
+            "city": "Shenzhen",
+            "country": "CN"
+          }
+        ],
+        {
+          "strict19CFR102": true
+        }
+      ],
+      "expected": {
+        "summary": {
+          "totalRows": 10,
+          "validCount": 10,
+          "errorCount": 0,
+          "ambiguityCount": 4,
+          "collisionRowCount": 0,
+          "collisionGroupCount": 0
+        },
+        "results": [
+          {
+            "mid": "HKVICPEA12HON",
+            "cityPart": "HON",
+            "isValid": true
+          },
+          {
+            "mid": "HKKOWBLA88HON",
+            "cityPart": "HON",
+            "isValid": true
+          },
+          {
+            "mid": "SGMERPRE88SIN",
+            "cityPart": "SIN",
+            "isValid": true
+          },
+          {
+            "mid": "SGMARBLA10SIN",
+            "cityPart": "SIN",
+            "isValid": true
+          },
+          {
+            "mid": "MOPEARIV120MAC",
+            "cityPart": "MAC",
+            "isValid": true
+          },
+          {
+            "mid": "MOCOTBLA55MAC",
+            "cityPart": "MAC",
+            "isValid": true
+          },
+          {
+            "mid": "DEMULPRA42STU",
+            "flags": [
+              "AMBIGUITY_NON_ASCII_TRANSLITERATED"
+            ]
+          },
+          {
+            "mid": "DKAEGORE10KOB",
+            "flags": [
+              "AMBIGUITY_NON_ASCII_TRANSLITERATED"
+            ]
+          },
+          {
+            "mid": "PLLODWLO99LOD",
+            "flags": [
+              "AMBIGUITY_NON_ASCII_TRANSLITERATED"
+            ]
+          },
+          {
+            "mid": "CNSHETEX100SHE",
+            "flags": [
+              "AMBIGUITY_NON_ASCII"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cbpmid-initials-stopwords-pobox-04",
+      "description": "A.B.C. dotted initial collapse, English stop-word dropping, foreign leading article retention, single-letter fallback, P.O. Box/Postfach/Boite Postale/Apartado Postal detection, and no-street-number handling.",
+      "fn": "generateMidBatch",
+      "args": [
+        [
+          {
+            "company": "A.B.C. Company",
+            "address": "500 Oak St",
+            "city": "Chicago",
+            "country": "US"
+          },
+          {
+            "company": "The Lion and the Unicorn Co",
+            "address": "Postfach 8800",
+            "city": "Berlin",
+            "country": "DE"
+          },
+          {
+            "company": "Le Creuset SAS",
+            "address": "Boîte Postale 312",
+            "city": "Fresnoy",
+            "country": "FR"
+          },
+          {
+            "company": "S & P Global",
+            "address": "Apartado Postal 77",
+            "city": "Madrid",
+            "country": "ES"
+          },
+          {
+            "company": "X Y Z",
+            "address": "Industrial Zone B",
+            "city": "Ho Chi Minh City",
+            "country": "VN"
+          }
+        ],
+        {
+          "strict19CFR102": true
+        }
+      ],
+      "expected": {
+        "summary": {
+          "totalRows": 5,
+          "validCount": 5,
+          "errorCount": 0,
+          "ambiguityCount": 4,
+          "collisionRowCount": 0,
+          "collisionGroupCount": 0
+        },
+        "results": [
+          {
+            "mid": "USABCCOM500CHI",
+            "namePart": "ABCCOM",
+            "streetPart": "500",
+            "flags": []
+          },
+          {
+            "mid": "DELIOUNI8800BER",
+            "namePart": "LIOUNI",
+            "streetPart": "8800",
+            "flags": [
+              "AMBIGUITY_PO_BOX"
+            ]
+          },
+          {
+            "mid": "FRLECRE312FRE",
+            "namePart": "LECRE",
+            "streetPart": "312",
+            "flags": [
+              "AMBIGUITY_LEADING_ARTICLE",
+              "AMBIGUITY_NON_ASCII_TRANSLITERATED",
+              "AMBIGUITY_PO_BOX"
+            ]
+          },
+          {
+            "mid": "ESGLO77MAD",
+            "namePart": "GLO",
+            "streetPart": "77",
+            "flags": [
+              "AMBIGUITY_PO_BOX"
+            ]
+          },
+          {
+            "mid": "VNXYHOC",
+            "namePart": "XY",
+            "streetPart": "",
+            "flags": [
+              "AMBIGUITY_SINGLE_LETTER_ONLY",
+              "AMBIGUITY_NO_STREET_NUMBER"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cbpmid-collisions-altmid-05",
+      "description": "Distinct-supplier altStrippedMid collision alert vs identical-supplier duplicate rows sharing normalizedKey without false collision alert.",
+      "fn": "generateMidBatch",
+      "args": [
+        [
+          {
+            "company": "Global Inc Logistics",
+            "address": "200 Port Rd",
+            "city": "Busan",
+            "country": "KR"
+          },
+          {
+            "company": "Global Incorporated Trading",
+            "address": "200 Wharf St",
+            "city": "Busan",
+            "country": "KR"
+          },
+          {
+            "company": "Han River Steel",
+            "address": "150 Gangnam Ave",
+            "city": "Seoul",
+            "country": "South Korea"
+          },
+          {
+            "company": "Han River Steel",
+            "address": "150 Gangnam Ave",
+            "city": "Seoul",
+            "country": "KR"
+          }
+        ],
+        {
+          "strict19CFR102": true
+        }
+      ],
+      "expected": {
+        "summary": {
+          "totalRows": 4,
+          "validCount": 4,
+          "errorCount": 0,
+          "ambiguityCount": 2,
+          "collisionRowCount": 2,
+          "collisionGroupCount": 1
+        },
+        "collisions": [
+          {
+            "groupId": "C1",
+            "mid": "KRGLOINC200BUS",
+            "rowNumbers": [
+              1,
+              2
+            ],
+            "distinctSupplierCount": 2
+          }
+        ],
+        "results": [
+          {
+            "mid": "KRGLOINC200BUS",
+            "altStrippedMid": "KRGLOLOG200BUS",
+            "collisionAlert": true,
+            "collisionGroup": "C1",
+            "collisionRows": [
+              2
+            ],
+            "flags": [
+              "COLLISION_ALERT",
+              "AMBIGUITY_CORP_SUFFIX"
+            ]
+          },
+          {
+            "mid": "KRGLOINC200BUS",
+            "altStrippedMid": "KRGLOTRA200BUS",
+            "collisionAlert": true,
+            "collisionGroup": "C1",
+            "collisionRows": [
+              1
+            ],
+            "flags": [
+              "COLLISION_ALERT",
+              "AMBIGUITY_CORP_SUFFIX"
+            ]
+          },
+          {
+            "mid": "KRHANRIV150SEO",
+            "altStrippedMid": "",
+            "collisionAlert": false,
+            "collisionGroup": "",
+            "normalizedKey": "KR|HAN RIVER STEEL|150 GANGNAM AVE|SEOUL"
+          },
+          {
+            "mid": "KRHANRIV150SEO",
+            "altStrippedMid": "",
+            "collisionAlert": false,
+            "collisionGroup": "",
+            "normalizedKey": "KR|HAN RIVER STEEL|150 GANGNAM AVE|SEOUL"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cbpmid-reverse-check-06",
+      "description": "Missing Canadian province error guard alongside non-breaking hyphenated/multi-number address audit notes",
+      "fn": "generateMidBatch",
+      "args": [
+        [
+          {
+            "company": "Dusty Corp",
+            "address": "12-45 Queen St",
+            "city": "Toronto",
+            "country": "CA",
+            "province": ""
+          },
+          {
+            "company": "Apex Textiles",
+            "address": "12-45 Factory Rd",
+            "city": "Shenzhen",
+            "country": "CN"
+          }
+        ],
+        {
+          "strict19CFR102": true
+        }
+      ],
+      "expected": {
+        "summary": {
+          "totalRows": 2,
+          "validCount": 1,
+          "errorCount": 1,
+          "ambiguityCount": 1,
+          "collisionRowCount": 0,
+          "collisionGroupCount": 0
+        },
+        "results": [
+          {
+            "mid": "",
+            "isValid": false,
+            "errors": [
+              "ERROR_MISSING_CA_PROVINCE"
+            ]
+          },
+          {
+            "mid": "CNAPETEX45SHE",
+            "countryCode": "CN",
+            "streetPart": "45",
+            "isValid": true
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "results.0.addressNotes.0.code",
+          "op": "eq",
+          "value": "NOTE_HYPHENATED_STREET_NUMBER"
+        },
+        {
+          "path": "results.1.addressNotes.1.code",
+          "op": "eq",
+          "value": "NOTE_MULTI_STREET_NUMBERS"
+        }
+      ]
+    },
+    {
+      "id": "cbpmid-firm-dict-07",
+      "description": "Hyphenated address note + in-RAM Firm ACE MID Dictionary collision detection",
+      "fn": "generateMidBatch",
+      "args": [
+        [
+          {
+            "company": "Apex Textiles",
+            "address": "12-45 Factory Rd",
+            "city": "Shenzhen",
+            "country": "CN"
+          }
+        ],
+        {
+          "registeredMids": [
+            {
+              "mid": "CNAPETEX45SHE",
+              "supplier": "Historic Apex Co"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "summary": {
+          "totalRows": 1,
+          "validCount": 1,
+          "errorCount": 0,
+          "ambiguityCount": 0,
+          "collisionRowCount": 0,
+          "collisionGroupCount": 0,
+          "firmRegistryCollisionCount": 1
+        },
+        "results": [
+          {
+            "mid": "CNAPETEX45SHE",
+            "isValid": true,
+            "firmCollision": true
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "results.0.firmCollision",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "results.0.addressNotes.0.code",
+          "op": "eq",
+          "value": "NOTE_HYPHENATED_STREET_NUMBER"
+        }
+      ]
+    }
+  ]
+}

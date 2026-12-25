@@ -1,0 +1,1584 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "testingrooms",
+  "toolId": "2-08",
+  "slug": "testingrooms",
+  "name": "K-12 Testing Accommodations Room & Proctor Planner",
+  "entrypoint": "planTestingRooms",
+  "methodology": "Runs deterministic constraint-satisfaction bin-packing in volatile browser RAM against state small-group presets (STAAR, SBAC, MCAS, NY Regents). Separates Human Read-Aloud from quiet rooms while grouping TTS-with-headphones per policy, isolates extended-time tiers (1.5x/2.0x) and keep-apart pairs, and balances qualified proctors.",
+  "limitations": "Backtracking budget is bounded (MAX_BACKTRACK_STATES = 500) for predictable browser latency; unusually constrained multi-room graphs may require manual proctor capacity adjustments.",
+  "disclaimer": "Verify room caps, human read-aloud vs TTS headphone rules, and timing against your state manual (STAAR, SBAC, MCAS, Regents, NAPLAN) before test day.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "US Dept. of Education FERPA Guidance",
+      "url": "https://studentprivacy.ed.gov/ferpa"
+    },
+    {
+      "label": "TEA STAAR Assessment Resources",
+      "url": "https://tea.texas.gov/student-assessment/testing/staar"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "testingrooms-edge-01",
+      "description": "Synthetic 8-student K-12 edge case: Read-Aloud vs TTS/Quiet isolation, 1-on-1/Scribe solo rooms, 1.5x/2.0x time isolation, and symmetric keep-apart separation",
+      "fn": "planTestingRooms",
+      "input": {
+        "students": [
+          {
+            "studentId": "STU-001",
+            "gradeOrTest": "Grade 5 ELA",
+            "accommodations": [
+              "one_on_one",
+              "human_read_aloud",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 1,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-002",
+            "gradeOrTest": "Grade 5 ELA",
+            "accommodations": [
+              "scribe",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 1,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-003",
+            "gradeOrTest": "Grade 5 ELA",
+            "accommodations": [
+              "small_group",
+              "human_read_aloud",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": [
+              "STU-005"
+            ]
+          },
+          {
+            "studentId": "STU-004",
+            "gradeOrTest": "Grade 5 ELA",
+            "accommodations": [
+              "small_group",
+              "human_read_aloud",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-005",
+            "gradeOrTest": "Grade 5 ELA",
+            "accommodations": [
+              "small_group",
+              "human_read_aloud",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": [
+              "STU-003"
+            ]
+          },
+          {
+            "studentId": "STU-006",
+            "gradeOrTest": "Grade 5 ELA",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 8,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-007",
+            "gradeOrTest": "Grade 5 ELA",
+            "accommodations": [
+              "separate_setting",
+              "frequent_breaks",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-008",
+            "gradeOrTest": "Grade 5 ELA",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 8,
+            "keepApartIds": []
+          }
+        ],
+        "rooms": [
+          {
+            "roomId": "r1",
+            "roomName": "Carrel 101A",
+            "capacity": 1,
+            "allowReadAloud": true,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r2",
+            "roomName": "Office 101B",
+            "capacity": 1,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r3",
+            "roomName": "Room 104 (Read-Aloud)",
+            "capacity": 8,
+            "allowReadAloud": true,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r4",
+            "roomName": "Room 105 (Read-Aloud)",
+            "capacity": 8,
+            "allowReadAloud": true,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r5",
+            "roomName": "Resource 108",
+            "capacity": 8,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          }
+        ],
+        "proctors": [
+          {
+            "proctorId": "p1",
+            "proctorName": "Proctor A",
+            "priorDuties": 1,
+            "canReadAloud": true,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p2",
+            "proctorName": "Proctor B",
+            "priorDuties": 0,
+            "canReadAloud": true,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p3",
+            "proctorName": "Proctor C",
+            "priorDuties": 2,
+            "canReadAloud": true,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p4",
+            "proctorName": "Proctor D",
+            "priorDuties": 1,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p5",
+            "proctorName": "Proctor E",
+            "priorDuties": 0,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p6",
+            "proctorName": "Proctor F",
+            "priorDuties": 1,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          }
+        ]
+      },
+      "expected": {
+        "summary": {
+          "totalStudents": 8,
+          "placedStudents": 8,
+          "unplacedStudents": 0,
+          "activeRooms": 5,
+          "assignedProctors": 5,
+          "feasible": true
+        }
+      },
+      "assertions": [
+        {
+          "path": "unplaced",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "rooms.0.roomId",
+          "op": "eq",
+          "value": "r1"
+        },
+        {
+          "path": "rooms.0.audioProfile",
+          "op": "eq",
+          "value": "HUMAN_READ_ALOUD"
+        },
+        {
+          "path": "rooms.0.timeTier",
+          "op": "eq",
+          "value": "2.0x"
+        },
+        {
+          "path": "rooms.0.isOneOnOne",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "rooms.0.effectiveCap",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "rooms.0.students.0.studentId",
+          "op": "eq",
+          "value": "STU-001"
+        },
+        {
+          "path": "rooms.1.roomId",
+          "op": "eq",
+          "value": "r2"
+        },
+        {
+          "path": "rooms.1.audioProfile",
+          "op": "eq",
+          "value": "QUIET"
+        },
+        {
+          "path": "rooms.1.timeTier",
+          "op": "eq",
+          "value": "1.5x"
+        },
+        {
+          "path": "rooms.1.isOneOnOne",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "rooms.1.effectiveCap",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "rooms.1.students.0.studentId",
+          "op": "eq",
+          "value": "STU-002"
+        },
+        {
+          "path": "rooms.2.roomId",
+          "op": "eq",
+          "value": "r5"
+        },
+        {
+          "path": "rooms.2.audioProfile",
+          "op": "eq",
+          "value": "QUIET"
+        },
+        {
+          "path": "rooms.2.timeTier",
+          "op": "eq",
+          "value": "2.0x"
+        },
+        {
+          "path": "rooms.2.timeTierMixed",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "rooms.2.students",
+          "op": "length",
+          "value": 3
+        },
+        {
+          "path": "rooms.3.roomId",
+          "op": "eq",
+          "value": "r3"
+        },
+        {
+          "path": "rooms.3.audioProfile",
+          "op": "eq",
+          "value": "HUMAN_READ_ALOUD"
+        },
+        {
+          "path": "rooms.3.timeTier",
+          "op": "eq",
+          "value": "1.5x"
+        },
+        {
+          "path": "rooms.3.timeTierMixed",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "rooms.3.students.0.studentId",
+          "op": "eq",
+          "value": "STU-003"
+        },
+        {
+          "path": "rooms.3.students.1.studentId",
+          "op": "eq",
+          "value": "STU-004"
+        },
+        {
+          "path": "rooms.4.roomId",
+          "op": "eq",
+          "value": "r4"
+        },
+        {
+          "path": "rooms.4.audioProfile",
+          "op": "eq",
+          "value": "HUMAN_READ_ALOUD"
+        },
+        {
+          "path": "rooms.4.timeTier",
+          "op": "eq",
+          "value": "1.5x"
+        },
+        {
+          "path": "rooms.4.students.0.studentId",
+          "op": "eq",
+          "value": "STU-005"
+        }
+      ]
+    },
+    {
+      "id": "testingrooms-audio-time-02",
+      "description": "Audio profile isolation (human_read_aloud vs tts_headphones QUIET) and strict 1.0x/1.5x/2.0x timing tier separation including dual 1.5x+2.0x max-tier resolution",
+      "fn": "planTestingRooms",
+      "input": {
+        "students": [
+          {
+            "studentId": "STU-001",
+            "gradeOrTest": "Grade 7 Math",
+            "accommodations": [
+              "small_group",
+              "human_read_aloud",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-002",
+            "gradeOrTest": "Grade 7 Math",
+            "accommodations": [
+              "small_group",
+              "human_read_aloud",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-003",
+            "gradeOrTest": "Grade 7 Math",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 8,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-004",
+            "gradeOrTest": "Grade 7 Math",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 8,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-005",
+            "gradeOrTest": "Grade 7 Math",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 8,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-006",
+            "gradeOrTest": "Grade 7 Math",
+            "accommodations": [
+              "small_group"
+            ],
+            "smallGroupCap": 8,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-007",
+            "gradeOrTest": "Grade 7 Math",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 8,
+            "keepApartIds": []
+          }
+        ],
+        "rooms": [
+          {
+            "roomId": "r-ra-1",
+            "roomName": "Room 201 (Read-Aloud)",
+            "capacity": 6,
+            "allowReadAloud": true,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-ra-2",
+            "roomName": "Room 202 (Read-Aloud)",
+            "capacity": 6,
+            "allowReadAloud": true,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-q-1",
+            "roomName": "Room 203 (Quiet)",
+            "capacity": 8,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-q-2",
+            "roomName": "Room 204 (Quiet)",
+            "capacity": 8,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-q-3",
+            "roomName": "Room 205 (Quiet)",
+            "capacity": 8,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          }
+        ],
+        "proctors": [
+          {
+            "proctorId": "p1",
+            "proctorName": "Proctor A",
+            "priorDuties": 0,
+            "canReadAloud": true,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p2",
+            "proctorName": "Proctor B",
+            "priorDuties": 1,
+            "canReadAloud": true,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p3",
+            "proctorName": "Proctor C",
+            "priorDuties": 0,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p4",
+            "proctorName": "Proctor D",
+            "priorDuties": 1,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p5",
+            "proctorName": "Proctor E",
+            "priorDuties": 2,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p6",
+            "proctorName": "Proctor F",
+            "priorDuties": 0,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          }
+        ]
+      },
+      "expected": {
+        "summary": {
+          "totalStudents": 7,
+          "placedStudents": 7,
+          "unplacedStudents": 0,
+          "activeRooms": 5,
+          "feasible": true
+        }
+      },
+      "assertions": [
+        {
+          "path": "rooms.0.roomId",
+          "op": "eq",
+          "value": "r-ra-1"
+        },
+        {
+          "path": "rooms.0.audioProfile",
+          "op": "eq",
+          "value": "HUMAN_READ_ALOUD"
+        },
+        {
+          "path": "rooms.0.timeTier",
+          "op": "eq",
+          "value": "2.0x"
+        },
+        {
+          "path": "rooms.0.students.0.studentId",
+          "op": "eq",
+          "value": "STU-002"
+        },
+        {
+          "path": "rooms.1.roomId",
+          "op": "eq",
+          "value": "r-ra-2"
+        },
+        {
+          "path": "rooms.1.audioProfile",
+          "op": "eq",
+          "value": "HUMAN_READ_ALOUD"
+        },
+        {
+          "path": "rooms.1.timeTier",
+          "op": "eq",
+          "value": "1.5x"
+        },
+        {
+          "path": "rooms.1.students.0.studentId",
+          "op": "eq",
+          "value": "STU-001"
+        },
+        {
+          "path": "rooms.2.roomId",
+          "op": "eq",
+          "value": "r-q-1"
+        },
+        {
+          "path": "rooms.2.audioProfile",
+          "op": "eq",
+          "value": "QUIET"
+        },
+        {
+          "path": "rooms.2.timeTier",
+          "op": "eq",
+          "value": "2.0x"
+        },
+        {
+          "path": "rooms.2.timeTierMixed",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "rooms.2.students.0.studentId",
+          "op": "eq",
+          "value": "STU-005"
+        },
+        {
+          "path": "rooms.2.students.1.studentId",
+          "op": "eq",
+          "value": "STU-007"
+        },
+        {
+          "path": "rooms.3.roomId",
+          "op": "eq",
+          "value": "r-q-2"
+        },
+        {
+          "path": "rooms.3.audioProfile",
+          "op": "eq",
+          "value": "QUIET"
+        },
+        {
+          "path": "rooms.3.timeTier",
+          "op": "eq",
+          "value": "1.5x"
+        },
+        {
+          "path": "rooms.3.students.0.studentId",
+          "op": "eq",
+          "value": "STU-003"
+        },
+        {
+          "path": "rooms.3.students.1.studentId",
+          "op": "eq",
+          "value": "STU-004"
+        },
+        {
+          "path": "rooms.4.roomId",
+          "op": "eq",
+          "value": "r-q-3"
+        },
+        {
+          "path": "rooms.4.audioProfile",
+          "op": "eq",
+          "value": "QUIET"
+        },
+        {
+          "path": "rooms.4.timeTier",
+          "op": "eq",
+          "value": "1.0x"
+        },
+        {
+          "path": "rooms.4.students.0.studentId",
+          "op": "eq",
+          "value": "STU-006"
+        },
+        {
+          "path": "warnings.0.code",
+          "op": "eq",
+          "value": "TIME_TIER_MIXED"
+        },
+        {
+          "path": "warnings.0.studentId",
+          "op": "eq",
+          "value": "STU-007"
+        }
+      ]
+    },
+    {
+      "id": "testingrooms-oneonone-cap-03",
+      "description": "1-on-1 and Scribe private room isolation (effectiveCap=1 even in larger rooms) plus smallGroupCap=3 splitting a 4-student Quiet 1.5x cohort across two rooms",
+      "fn": "planTestingRooms",
+      "input": {
+        "students": [
+          {
+            "studentId": "STU-001",
+            "gradeOrTest": "Grade 8 Science",
+            "accommodations": [
+              "one_on_one",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 1,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-002",
+            "gradeOrTest": "Grade 8 Science",
+            "accommodations": [
+              "scribe",
+              "human_read_aloud",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 1,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-003",
+            "gradeOrTest": "Grade 8 Science",
+            "accommodations": [
+              "one_on_one",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 1,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-004",
+            "gradeOrTest": "Grade 8 Science",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 3,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-005",
+            "gradeOrTest": "Grade 8 Science",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 8,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-006",
+            "gradeOrTest": "Grade 8 Science",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 8,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-007",
+            "gradeOrTest": "Grade 8 Science",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 8,
+            "keepApartIds": []
+          }
+        ],
+        "rooms": [
+          {
+            "roomId": "r-carrel-1",
+            "roomName": "Carrel 301A",
+            "capacity": 1,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-carrel-2",
+            "roomName": "Carrel 301B",
+            "capacity": 2,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-ra-solo",
+            "roomName": "Room 302 (Read-Aloud)",
+            "capacity": 4,
+            "allowReadAloud": true,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-q-a",
+            "roomName": "Room 303 (Quiet A)",
+            "capacity": 6,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-q-b",
+            "roomName": "Room 304 (Quiet B)",
+            "capacity": 8,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          }
+        ],
+        "proctors": [
+          {
+            "proctorId": "p1",
+            "proctorName": "Proctor A",
+            "priorDuties": 0,
+            "canReadAloud": true,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p2",
+            "proctorName": "Proctor B",
+            "priorDuties": 0,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p3",
+            "proctorName": "Proctor C",
+            "priorDuties": 1,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p4",
+            "proctorName": "Proctor D",
+            "priorDuties": 1,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p5",
+            "proctorName": "Proctor E",
+            "priorDuties": 2,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p6",
+            "proctorName": "Proctor F",
+            "priorDuties": 0,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          }
+        ]
+      },
+      "expected": {
+        "summary": {
+          "totalStudents": 7,
+          "placedStudents": 7,
+          "unplacedStudents": 0,
+          "activeRooms": 5,
+          "feasible": true
+        }
+      },
+      "assertions": [
+        {
+          "path": "rooms.0.roomId",
+          "op": "eq",
+          "value": "r-carrel-1"
+        },
+        {
+          "path": "rooms.0.isOneOnOne",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "rooms.0.effectiveCap",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "rooms.0.students",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "rooms.0.students.0.studentId",
+          "op": "eq",
+          "value": "STU-003"
+        },
+        {
+          "path": "rooms.1.roomId",
+          "op": "eq",
+          "value": "r-carrel-2"
+        },
+        {
+          "path": "rooms.1.isOneOnOne",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "rooms.1.effectiveCap",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "rooms.1.students",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "rooms.1.students.0.studentId",
+          "op": "eq",
+          "value": "STU-001"
+        },
+        {
+          "path": "rooms.2.roomId",
+          "op": "eq",
+          "value": "r-ra-solo"
+        },
+        {
+          "path": "rooms.2.isOneOnOne",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "rooms.2.hasScribe",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "rooms.2.effectiveCap",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "rooms.2.audioProfile",
+          "op": "eq",
+          "value": "HUMAN_READ_ALOUD"
+        },
+        {
+          "path": "rooms.2.students",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "rooms.2.students.0.studentId",
+          "op": "eq",
+          "value": "STU-002"
+        },
+        {
+          "path": "rooms.3.roomId",
+          "op": "eq",
+          "value": "r-q-a"
+        },
+        {
+          "path": "rooms.3.effectiveCap",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "rooms.3.students",
+          "op": "length",
+          "value": 3
+        },
+        {
+          "path": "rooms.4.roomId",
+          "op": "eq",
+          "value": "r-q-b"
+        },
+        {
+          "path": "rooms.4.students",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "rooms.4.students.0.studentId",
+          "op": "eq",
+          "value": "STU-007"
+        }
+      ]
+    },
+    {
+      "id": "testingrooms-keepapart-sym-04",
+      "description": "Symmetric keepApartIds graph enforcement from asymmetric student conflict declarations across Quiet 3-clique and Read-Aloud pair",
+      "fn": "planTestingRooms",
+      "input": {
+        "students": [
+          {
+            "studentId": "STU-009",
+            "gradeOrTest": "Grade 10 Biology",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": [
+              "STU-010"
+            ]
+          },
+          {
+            "studentId": "STU-010",
+            "gradeOrTest": "Grade 10 Biology",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-011",
+            "gradeOrTest": "Grade 10 Biology",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": [
+              "STU-009",
+              "STU-010"
+            ]
+          },
+          {
+            "studentId": "STU-012",
+            "gradeOrTest": "Grade 10 Biology",
+            "accommodations": [
+              "small_group",
+              "human_read_aloud",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": [
+              "STU-013"
+            ]
+          },
+          {
+            "studentId": "STU-013",
+            "gradeOrTest": "Grade 10 Biology",
+            "accommodations": [
+              "small_group",
+              "human_read_aloud",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-014",
+            "gradeOrTest": "Grade 10 Biology",
+            "accommodations": [
+              "small_group",
+              "human_read_aloud",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          }
+        ],
+        "rooms": [
+          {
+            "roomId": "r-ra-1",
+            "roomName": "Lab 401 (Read-Aloud)",
+            "capacity": 6,
+            "allowReadAloud": true,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-ra-2",
+            "roomName": "Lab 402 (Read-Aloud)",
+            "capacity": 6,
+            "allowReadAloud": true,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-q-1",
+            "roomName": "Room 403 (Quiet)",
+            "capacity": 6,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-q-2",
+            "roomName": "Room 404 (Quiet)",
+            "capacity": 6,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-q-3",
+            "roomName": "Room 405 (Quiet)",
+            "capacity": 6,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          }
+        ],
+        "proctors": [
+          {
+            "proctorId": "p1",
+            "proctorName": "Proctor A",
+            "priorDuties": 0,
+            "canReadAloud": true,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p2",
+            "proctorName": "Proctor B",
+            "priorDuties": 1,
+            "canReadAloud": true,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p3",
+            "proctorName": "Proctor C",
+            "priorDuties": 0,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p4",
+            "proctorName": "Proctor D",
+            "priorDuties": 1,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p5",
+            "proctorName": "Proctor E",
+            "priorDuties": 2,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p6",
+            "proctorName": "Proctor F",
+            "priorDuties": 0,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          }
+        ]
+      },
+      "expected": {
+        "summary": {
+          "totalStudents": 6,
+          "placedStudents": 6,
+          "unplacedStudents": 0,
+          "activeRooms": 5,
+          "feasible": true
+        }
+      },
+      "assertions": [
+        {
+          "path": "rooms.0.roomId",
+          "op": "eq",
+          "value": "r-ra-1"
+        },
+        {
+          "path": "rooms.0.students.0.studentId",
+          "op": "eq",
+          "value": "STU-012"
+        },
+        {
+          "path": "rooms.0.students.0.keepApartIds",
+          "op": "includes",
+          "value": "STU-013"
+        },
+        {
+          "path": "rooms.0.students.1.studentId",
+          "op": "eq",
+          "value": "STU-014"
+        },
+        {
+          "path": "rooms.1.roomId",
+          "op": "eq",
+          "value": "r-ra-2"
+        },
+        {
+          "path": "rooms.1.students.0.studentId",
+          "op": "eq",
+          "value": "STU-013"
+        },
+        {
+          "path": "rooms.1.students.0.keepApartIds",
+          "op": "includes",
+          "value": "STU-012"
+        },
+        {
+          "path": "rooms.2.roomId",
+          "op": "eq",
+          "value": "r-q-1"
+        },
+        {
+          "path": "rooms.2.students",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "rooms.2.students.0.studentId",
+          "op": "eq",
+          "value": "STU-009"
+        },
+        {
+          "path": "rooms.2.students.0.keepApartIds",
+          "op": "includes",
+          "value": "STU-010"
+        },
+        {
+          "path": "rooms.2.students.0.keepApartIds",
+          "op": "includes",
+          "value": "STU-011"
+        },
+        {
+          "path": "rooms.3.roomId",
+          "op": "eq",
+          "value": "r-q-2"
+        },
+        {
+          "path": "rooms.3.students",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "rooms.3.students.0.studentId",
+          "op": "eq",
+          "value": "STU-010"
+        },
+        {
+          "path": "rooms.3.students.0.keepApartIds",
+          "op": "includes",
+          "value": "STU-009"
+        },
+        {
+          "path": "rooms.3.students.0.keepApartIds",
+          "op": "includes",
+          "value": "STU-011"
+        },
+        {
+          "path": "rooms.4.roomId",
+          "op": "eq",
+          "value": "r-q-3"
+        },
+        {
+          "path": "rooms.4.students",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "rooms.4.students.0.studentId",
+          "op": "eq",
+          "value": "STU-011"
+        }
+      ]
+    },
+    {
+      "id": "testingrooms-tiebreak-policy-05",
+      "description": "Extended-time tie-break fallback (allowTimeTieBreak=true) merges 1.5x+2.0x under room scarcity while strictly isolating 1.0x standard timing, 1-on-1 private, and Read-Aloud vs Quiet",
+      "fn": "planTestingRooms",
+      "input": {
+        "policy": {
+          "isolateTimeMultipliers": true,
+          "allowTimeTieBreak": true,
+          "mixStandardWithExtended": false
+        },
+        "students": [
+          {
+            "studentId": "STU-015",
+            "gradeOrTest": "Grade 11 US History",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-016",
+            "gradeOrTest": "Grade 11 US History",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-017",
+            "gradeOrTest": "Grade 11 US History",
+            "accommodations": [
+              "small_group"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-018",
+            "gradeOrTest": "Grade 11 US History",
+            "accommodations": [
+              "small_group",
+              "human_read_aloud",
+              "ext_1_5x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-019",
+            "gradeOrTest": "Grade 11 US History",
+            "accommodations": [
+              "small_group",
+              "human_read_aloud",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 6,
+            "keepApartIds": []
+          },
+          {
+            "studentId": "STU-020",
+            "gradeOrTest": "Grade 11 US History",
+            "accommodations": [
+              "one_on_one",
+              "ext_2_0x"
+            ],
+            "smallGroupCap": 1,
+            "keepApartIds": []
+          }
+        ],
+        "rooms": [
+          {
+            "roomId": "r-ra-only",
+            "roomName": "Room 501 (Read-Aloud)",
+            "capacity": 6,
+            "allowReadAloud": true,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-solo",
+            "roomName": "Carrel 502",
+            "capacity": 1,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-q-ext",
+            "roomName": "Room 503 (Quiet A)",
+            "capacity": 6,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          },
+          {
+            "roomId": "r-q-std",
+            "roomName": "Room 504 (Quiet B)",
+            "capacity": 6,
+            "allowReadAloud": false,
+            "allowFrequentBreaks": true,
+            "allowSeparateSetting": true
+          }
+        ],
+        "proctors": [
+          {
+            "proctorId": "p1",
+            "proctorName": "Proctor A",
+            "priorDuties": 0,
+            "canReadAloud": true,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p2",
+            "proctorName": "Proctor B",
+            "priorDuties": 1,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p3",
+            "proctorName": "Proctor C",
+            "priorDuties": 0,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p4",
+            "proctorName": "Proctor D",
+            "priorDuties": 1,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          },
+          {
+            "proctorId": "p5",
+            "proctorName": "Proctor E",
+            "priorDuties": 2,
+            "canReadAloud": false,
+            "canSuperviseBreaks": true
+          }
+        ]
+      },
+      "expected": {
+        "summary": {
+          "totalStudents": 6,
+          "placedStudents": 6,
+          "unplacedStudents": 0,
+          "activeRooms": 4,
+          "feasible": true
+        }
+      },
+      "assertions": [
+        {
+          "path": "rooms.0.roomId",
+          "op": "eq",
+          "value": "r-solo"
+        },
+        {
+          "path": "rooms.0.isOneOnOne",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "rooms.0.effectiveCap",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "rooms.0.students.0.studentId",
+          "op": "eq",
+          "value": "STU-020"
+        },
+        {
+          "path": "rooms.1.roomId",
+          "op": "eq",
+          "value": "r-ra-only"
+        },
+        {
+          "path": "rooms.1.audioProfile",
+          "op": "eq",
+          "value": "HUMAN_READ_ALOUD"
+        },
+        {
+          "path": "rooms.1.timeTier",
+          "op": "eq",
+          "value": "2.0x"
+        },
+        {
+          "path": "rooms.1.timeTierMixed",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "rooms.1.students",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "rooms.2.roomId",
+          "op": "eq",
+          "value": "r-q-ext"
+        },
+        {
+          "path": "rooms.2.audioProfile",
+          "op": "eq",
+          "value": "QUIET"
+        },
+        {
+          "path": "rooms.2.timeTier",
+          "op": "eq",
+          "value": "2.0x"
+        },
+        {
+          "path": "rooms.2.timeTierMixed",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "rooms.2.students",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "rooms.3.roomId",
+          "op": "eq",
+          "value": "r-q-std"
+        },
+        {
+          "path": "rooms.3.audioProfile",
+          "op": "eq",
+          "value": "QUIET"
+        },
+        {
+          "path": "rooms.3.timeTier",
+          "op": "eq",
+          "value": "1.0x"
+        },
+        {
+          "path": "rooms.3.timeTierMixed",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "rooms.3.students",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "rooms.3.students.0.studentId",
+          "op": "eq",
+          "value": "STU-017"
+        }
+      ]
+    },
+    {
+      "id": "testingrooms-tts-isolation-06",
+      "description": "Isolate TTS/Headphones testers from non-TTS Quiet testers when allowTtsInQuietGroup is false",
+      "fn": "planTestingRooms",
+      "input": {
+        "policy": {
+          "allowTtsInQuietGroup": false,
+          "defaultSmallGroupCap": 5
+        },
+        "students": [
+          {
+            "studentId": "S1",
+            "name": "Alice Johnson",
+            "gradeOrTest": "Grade 5",
+            "accommodations": [
+              "small_group",
+              "tts_headphones",
+              "ext_1_5x"
+            ]
+          },
+          {
+            "studentId": "S2",
+            "name": "Bob Smith",
+            "gradeOrTest": "Grade 5",
+            "accommodations": [
+              "small_group",
+              "ext_1_5x"
+            ]
+          }
+        ],
+        "rooms": [
+          {
+            "roomId": "r1",
+            "roomName": "Room 101",
+            "capacity": 5,
+            "allowReadAloud": false
+          },
+          {
+            "roomId": "r2",
+            "roomName": "Room 102",
+            "capacity": 5,
+            "allowReadAloud": false
+          }
+        ],
+        "proctors": [
+          {
+            "proctorId": "p1",
+            "proctorName": "Proctor 1",
+            "canReadAloud": false
+          },
+          {
+            "proctorId": "p2",
+            "proctorName": "Proctor 2",
+            "canReadAloud": false
+          }
+        ]
+      },
+      "expected": {
+        "summary": {
+          "totalStudents": 2,
+          "placedStudents": 2,
+          "unplacedStudents": 0,
+          "activeRooms": 2,
+          "feasible": true
+        }
+      },
+      "assertions": [
+        {
+          "path": "rooms.0.audioProfile",
+          "op": "eq",
+          "value": "TTS_HEADPHONES"
+        },
+        {
+          "path": "rooms.1.audioProfile",
+          "op": "eq",
+          "value": "QUIET"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,997 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "hoa-quorum",
+  "toolId": "2-15",
+  "slug": "hoa-quorum",
+  "name": "HOA Weighted Ownership Quorum & Directed-Proxy Live Tally",
+  "entrypoint": "evaluateMeeting",
+  "methodology": "Scales ownership percentages, decimal fractions, or unit square footages to integer basis points (100% = 1,000,000 units) to eliminate floating-point drift on close votes. Enforces arrears denominator toggles, proxy-holder caps, directed vs quorum-only proxy locks, automatic proxy revocation on In-Person/Zoom check-in, and Web Crypto SHA-256 audit PDFs.",
+  "limitations": "Arithmetic tally and audit helper only; HOA legal counsel must confirm governing CC&R arrears rules, statutory proxy caps, and electronic voting validity.",
+  "disclaimer": "Zero server upload; arithmetic tally & audit-log helper only, not legal advice — confirm statutory/CC&R arrears denominator rules and proxy validity with HOA legal counsel.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "W3C Web Cryptography API (SHA-256)",
+      "url": "https://www.w3.org/TR/WebCryptoAPI/"
+    },
+    {
+      "label": "Community Associations Institute (CAI)",
+      "url": "https://www.caionline.org/"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "hoa-quorum-edge-01",
+      "description": "100% roster with arrears exclusion, quorum-only proxy exclusion from motion votes, and directed proxy tally",
+      "fn": "evaluateMeeting",
+      "setup": {
+        "fn": "createMeetingState",
+        "input": {
+          "meetingMeta": {
+            "associationName": "Benchmark Verification HOA",
+            "meetingTitle": "In-RAM Edge Self-Check",
+            "meetingDate": "2026-01-01"
+          },
+          "bylaws": {
+            "quorumThresholdPct": 50,
+            "arrearsDenominatorMode": "exclude_from_denominator",
+            "motionDenominatorMode": "votes_cast"
+          },
+          "motions": [
+            {
+              "id": "M-1",
+              "title": "Motion 1: Approve Reserve Transfer",
+              "thresholdType": "simple_majority"
+            }
+          ],
+          "roster": [
+            {
+              "unitId": "101",
+              "ownerName": "Owner 101",
+              "rawWeight": "25",
+              "arrearsSuspended": false,
+              "attendance": "In-Person",
+              "proxyHolder": "",
+              "votes": {
+                "M-1": "For"
+              },
+              "directedVotes": {},
+              "directedLocked": true
+            },
+            {
+              "unitId": "102",
+              "ownerName": "Owner 102",
+              "rawWeight": "25",
+              "arrearsSuspended": false,
+              "attendance": "General Proxy",
+              "proxyHolder": "Owner 101 (101)",
+              "votes": {
+                "M-1": "For"
+              },
+              "directedVotes": {},
+              "directedLocked": true
+            },
+            {
+              "unitId": "103",
+              "ownerName": "Owner 103",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "Directed Proxy",
+              "proxyHolder": "Secretary",
+              "votes": {},
+              "directedVotes": {
+                "M-1": "Against"
+              },
+              "directedLocked": true
+            },
+            {
+              "unitId": "104",
+              "ownerName": "Owner 104",
+              "rawWeight": "15",
+              "arrearsSuspended": false,
+              "attendance": "Quorum-Only Proxy",
+              "proxyHolder": "Chair",
+              "votes": {},
+              "directedVotes": {},
+              "directedLocked": true
+            },
+            {
+              "unitId": "105",
+              "ownerName": "Owner 105",
+              "rawWeight": "15",
+              "arrearsSuspended": true,
+              "attendance": "In-Person",
+              "proxyHolder": "",
+              "votes": {
+                "M-1": "Against"
+              },
+              "directedVotes": {},
+              "directedLocked": true
+            }
+          ]
+        }
+      },
+      "expected": {
+        "quorum": {
+          "arrearsDenominatorMode": "exclude_from_denominator",
+          "totalUnits": 5,
+          "arrearsCount": 1,
+          "totalRosterWeightScaled": 1000000,
+          "eligibleWeightScaled": 850000,
+          "suspendedWeightScaled": 150000,
+          "excludedArrearsWeightScaled": 150000,
+          "presentWeightScaled": 850000,
+          "denominatorWeightScaled": 850000,
+          "thresholdBp": 5000,
+          "quorumBp": 10000,
+          "quorumPct": 100,
+          "quorumMet": true,
+          "shortfallWeightScaled": 0
+        },
+        "proxyConflicts": []
+      },
+      "assertions": [
+        {
+          "path": "motionResults",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "motionResults.0.motionId",
+          "op": "eq",
+          "value": "M-1"
+        },
+        {
+          "path": "motionResults.0.status",
+          "op": "eq",
+          "value": "PASSED"
+        },
+        {
+          "path": "motionResults.0.passed",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "motionResults.0.forWeightScaled",
+          "op": "eq",
+          "value": 500000
+        },
+        {
+          "path": "motionResults.0.againstWeightScaled",
+          "op": "eq",
+          "value": 200000
+        },
+        {
+          "path": "motionResults.0.abstainWeightScaled",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "motionResults.0.votesCastWeightScaled",
+          "op": "eq",
+          "value": 700000
+        },
+        {
+          "path": "motionResults.0.byAttendance.inPerson.forWeightScaled",
+          "op": "eq",
+          "value": 250000
+        },
+        {
+          "path": "motionResults.0.byAttendance.generalProxy.forWeightScaled",
+          "op": "eq",
+          "value": 250000
+        },
+        {
+          "path": "motionResults.0.byAttendance.directedProxy.againstWeightScaled",
+          "op": "eq",
+          "value": 200000
+        },
+        {
+          "path": "motionResults.0.split.Quorum-Only Proxy.count",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "motionResults.0.split.Quorum-Only Proxy.weightScaled",
+          "op": "eq",
+          "value": 150000
+        }
+      ]
+    },
+    {
+      "id": "hoa-quorum-bp-boundary-02",
+      "description": "Basis-point (x10000) precision boundary: 33.3350% rounds quorumBp to 3334 bp yet strictly fails 33.34% (3334 bp) threshold by 50 scaled units, blocking motion as NO_QUORUM",
+      "fn": "evaluateMeeting",
+      "setup": {
+        "fn": "createMeetingState",
+        "input": {
+          "meetingMeta": {
+            "associationName": "Basis Point Precision Condominium",
+            "meetingTitle": "Special Quorum Boundary Check",
+            "meetingDate": "2026-02-15"
+          },
+          "bylaws": {
+            "quorumThresholdPct": 33.34,
+            "arrearsDenominatorMode": "exclude_from_denominator",
+            "motionDenominatorMode": "votes_cast"
+          },
+          "motions": [
+            {
+              "id": "M-1",
+              "title": "Motion 1: Roof Replacement Contract",
+              "thresholdType": "simple_majority"
+            }
+          ],
+          "roster": [
+            {
+              "unitId": "201",
+              "ownerName": "Owner 201",
+              "rawWeight": "16.6675",
+              "arrearsSuspended": false,
+              "attendance": "In-Person",
+              "proxyHolder": "",
+              "votes": {
+                "M-1": "For"
+              }
+            },
+            {
+              "unitId": "202",
+              "ownerName": "Owner 202",
+              "rawWeight": "16.6675",
+              "arrearsSuspended": false,
+              "attendance": "General Proxy",
+              "proxyHolder": "Owner 201 (201)",
+              "votes": {
+                "M-1": "For"
+              }
+            },
+            {
+              "unitId": "203",
+              "ownerName": "Owner 203",
+              "rawWeight": "66.6650",
+              "arrearsSuspended": false,
+              "attendance": "Absent",
+              "proxyHolder": ""
+            }
+          ]
+        }
+      },
+      "expected": {
+        "quorum": {
+          "totalUnits": 3,
+          "totalRosterWeightScaled": 1000000,
+          "presentWeightScaled": 333350,
+          "denominatorWeightScaled": 1000000,
+          "thresholdBp": 3334,
+          "quorumBp": 3334,
+          "requiredWeightScaled": 333400,
+          "shortfallWeightScaled": 50,
+          "quorumMet": false
+        }
+      },
+      "assertions": [
+        {
+          "path": "motionResults.0.thresholdMet",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "motionResults.0.quorumMet",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "motionResults.0.passed",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "motionResults.0.status",
+          "op": "eq",
+          "value": "NO_QUORUM"
+        },
+        {
+          "path": "motionResults.0.forWeightScaled",
+          "op": "eq",
+          "value": 333350
+        },
+        {
+          "path": "warnings.0.code",
+          "op": "eq",
+          "value": "QUORUM_NOT_MET"
+        }
+      ]
+    },
+    {
+      "id": "hoa-quorum-arrears-toggle-03",
+      "description": "Arrears denominator toggle (include_in_denominator): keeping 25% suspended units in denominator reduces quorum from 73.33% to 55.00%, failing a 60% quorum threshold and total_ownership motion gate",
+      "fn": "evaluateMeeting",
+      "setup": {
+        "fn": "createMeetingState",
+        "input": {
+          "meetingMeta": {
+            "associationName": "Harbor View HOA",
+            "meetingTitle": "Arrears Denominator Governance Check",
+            "meetingDate": "2026-03-10"
+          },
+          "bylaws": {
+            "quorumThresholdPct": 60,
+            "arrearsDenominatorMode": "include_in_denominator",
+            "motionDenominatorMode": "total_ownership"
+          },
+          "motions": [
+            {
+              "id": "M-1",
+              "title": "Motion 1: Assessment Collection Policy",
+              "thresholdType": "simple_majority"
+            }
+          ],
+          "roster": [
+            {
+              "unitId": "A-1",
+              "ownerName": "Owner A-1",
+              "rawWeight": "35",
+              "arrearsSuspended": false,
+              "attendance": "In-Person",
+              "proxyHolder": "",
+              "votes": {
+                "M-1": "For"
+              }
+            },
+            {
+              "unitId": "A-2",
+              "ownerName": "Owner A-2",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "General Proxy",
+              "proxyHolder": "Owner A-1 (A-1)",
+              "votes": {
+                "M-1": "For"
+              }
+            },
+            {
+              "unitId": "A-3",
+              "ownerName": "Owner A-3",
+              "rawWeight": "25",
+              "arrearsSuspended": true,
+              "attendance": "Absent",
+              "proxyHolder": ""
+            },
+            {
+              "unitId": "A-4",
+              "ownerName": "Owner A-4",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "Absent",
+              "proxyHolder": ""
+            }
+          ]
+        }
+      },
+      "expected": {
+        "quorum": {
+          "arrearsDenominatorMode": "include_in_denominator",
+          "totalUnits": 4,
+          "arrearsCount": 1,
+          "totalRosterWeightScaled": 1000000,
+          "eligibleWeightScaled": 750000,
+          "suspendedWeightScaled": 250000,
+          "excludedArrearsWeightScaled": 0,
+          "presentWeightScaled": 550000,
+          "denominatorWeightScaled": 1000000,
+          "thresholdBp": 6000,
+          "quorumBp": 5500,
+          "quorumRatio": 0.55,
+          "requiredWeightScaled": 600000,
+          "shortfallWeightScaled": 50000,
+          "quorumMet": false
+        }
+      },
+      "assertions": [
+        {
+          "path": "motionResults.0.passDenominatorMode",
+          "op": "eq",
+          "value": "total_ownership"
+        },
+        {
+          "path": "motionResults.0.denominatorWeightScaled",
+          "op": "eq",
+          "value": 1000000
+        },
+        {
+          "path": "motionResults.0.forWeightScaled",
+          "op": "eq",
+          "value": 550000
+        },
+        {
+          "path": "motionResults.0.thresholdMet",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "motionResults.0.quorumMet",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "motionResults.0.status",
+          "op": "eq",
+          "value": "NO_QUORUM"
+        }
+      ]
+    },
+    {
+      "id": "hoa-quorum-proxy-unavailable-04",
+      "description": "PROXY_HOLDER_UNAVAILABLE exclusion: proxies held by an Absent unit or Arrears Suspended unit still count toward quorum but are excluded from motion vote tallies",
+      "fn": "evaluateMeeting",
+      "setup": {
+        "fn": "createMeetingState",
+        "input": {
+          "meetingMeta": {
+            "associationName": "Maple Crest HOA",
+            "meetingTitle": "Proxy Holder Availability Audit",
+            "meetingDate": "2026-04-05"
+          },
+          "bylaws": {
+            "quorumThresholdPct": 50,
+            "arrearsDenominatorMode": "exclude_from_denominator",
+            "motionDenominatorMode": "votes_cast",
+            "allowInvalidProxyVote": false
+          },
+          "motions": [
+            {
+              "id": "M-1",
+              "title": "Motion 1: Landscaping Vendor Renewal",
+              "thresholdType": "simple_majority"
+            }
+          ],
+          "roster": [
+            {
+              "unitId": "P-1",
+              "ownerName": "Owner P-1",
+              "rawWeight": "30",
+              "arrearsSuspended": false,
+              "attendance": "In-Person",
+              "proxyHolder": "",
+              "votes": {
+                "M-1": "For"
+              }
+            },
+            {
+              "unitId": "P-2",
+              "ownerName": "Owner P-2",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "General Proxy",
+              "proxyHolder": "Owner P-4 (P-4)",
+              "votes": {
+                "M-1": "Against"
+              }
+            },
+            {
+              "unitId": "P-3",
+              "ownerName": "Owner P-3",
+              "rawWeight": "15",
+              "arrearsSuspended": false,
+              "attendance": "Directed Proxy",
+              "proxyHolder": "Owner P-5 (P-5)",
+              "directedVotes": {
+                "M-1": "Against"
+              },
+              "directedLocked": true
+            },
+            {
+              "unitId": "P-4",
+              "ownerName": "Owner P-4",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "Absent",
+              "proxyHolder": ""
+            },
+            {
+              "unitId": "P-5",
+              "ownerName": "Owner P-5",
+              "rawWeight": "15",
+              "arrearsSuspended": true,
+              "attendance": "In-Person",
+              "proxyHolder": "",
+              "votes": {
+                "M-1": "Against"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "quorum": {
+          "totalUnits": 5,
+          "eligibleWeightScaled": 850000,
+          "presentWeightScaled": 650000,
+          "denominatorWeightScaled": 850000,
+          "quorumBp": 7647,
+          "quorumMet": true
+        }
+      },
+      "assertions": [
+        {
+          "path": "proxyConflicts",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "proxyConflicts.0.code",
+          "op": "eq",
+          "value": "PROXY_HOLDER_UNAVAILABLE"
+        },
+        {
+          "path": "proxyConflicts.0.unitId",
+          "op": "eq",
+          "value": "P-2"
+        },
+        {
+          "path": "proxyConflicts.0.holderUnitId",
+          "op": "eq",
+          "value": "P-4"
+        },
+        {
+          "path": "proxyConflicts.1.code",
+          "op": "eq",
+          "value": "PROXY_HOLDER_UNAVAILABLE"
+        },
+        {
+          "path": "proxyConflicts.1.unitId",
+          "op": "eq",
+          "value": "P-3"
+        },
+        {
+          "path": "proxyConflicts.1.holderUnitId",
+          "op": "eq",
+          "value": "P-5"
+        },
+        {
+          "path": "unitBreakdown.1.quorumWeightScaled",
+          "op": "eq",
+          "value": 200000
+        },
+        {
+          "path": "unitBreakdown.1.voteEligible",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "unitBreakdown.1.motionVotes.M-1",
+          "op": "eq",
+          "value": null
+        },
+        {
+          "path": "unitBreakdown.2.quorumWeightScaled",
+          "op": "eq",
+          "value": 150000
+        },
+        {
+          "path": "unitBreakdown.2.voteEligible",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "unitBreakdown.2.motionVotes.M-1",
+          "op": "eq",
+          "value": null
+        },
+        {
+          "path": "motionResults.0.forWeightScaled",
+          "op": "eq",
+          "value": 300000
+        },
+        {
+          "path": "motionResults.0.againstWeightScaled",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "motionResults.0.votesCastWeightScaled",
+          "op": "eq",
+          "value": 300000
+        },
+        {
+          "path": "motionResults.0.status",
+          "op": "eq",
+          "value": "PASSED"
+        }
+      ]
+    },
+    {
+      "id": "hoa-quorum-directed-vs-general-05",
+      "description": "Directed vs General Proxy tallies in decimal mode: directedVotes overrides votes, supermajority (>=66.67%) under quorum_present denominator separates 88.89% PASSED from 66.67% strict FAILED, and flags GENERAL_PROXY_SPLIT_VOTE",
+      "fn": "evaluateMeeting",
+      "setup": {
+        "fn": "createMeetingState",
+        "input": {
+          "meetingMeta": {
+            "associationName": "Cedar Ridge Estates",
+            "meetingTitle": "Multi-Motion Supermajority & Proxy Audit",
+            "meetingDate": "2026-05-20"
+          },
+          "bylaws": {
+            "quorumThresholdPct": 50,
+            "arrearsDenominatorMode": "exclude_from_denominator",
+            "motionDenominatorMode": "quorum_present"
+          },
+          "motions": [
+            {
+              "id": "M-1",
+              "title": "Motion 1: Capital Reserve Transfer (Supermajority)",
+              "thresholdType": "supermajority"
+            },
+            {
+              "id": "M-2",
+              "title": "Motion 2: Bylaw Amendment (Supermajority)",
+              "thresholdType": "supermajority"
+            }
+          ],
+          "roster": [
+            {
+              "unitId": "D-1",
+              "ownerName": "Owner D-1",
+              "rawWeight": "0.25",
+              "arrearsSuspended": false,
+              "attendance": "In-Person",
+              "proxyHolder": "",
+              "votes": {
+                "M-1": "For",
+                "M-2": "For"
+              }
+            },
+            {
+              "unitId": "D-2",
+              "ownerName": "Owner D-2",
+              "rawWeight": "0.20",
+              "arrearsSuspended": false,
+              "attendance": "General Proxy",
+              "proxyHolder": "Owner D-1 (D-1)",
+              "votes": {
+                "M-1": "For",
+                "M-2": "For"
+              }
+            },
+            {
+              "unitId": "D-3",
+              "ownerName": "Owner D-3",
+              "rawWeight": "0.20",
+              "arrearsSuspended": false,
+              "attendance": "General Proxy",
+              "proxyHolder": "Owner D-1 (D-1)",
+              "votes": {
+                "M-1": "For",
+                "M-2": "Against"
+              }
+            },
+            {
+              "unitId": "D-4",
+              "ownerName": "Owner D-4",
+              "rawWeight": "0.15",
+              "arrearsSuspended": false,
+              "attendance": "Directed Proxy",
+              "proxyHolder": "Secretary",
+              "votes": {
+                "M-1": "Against",
+                "M-2": "Against"
+              },
+              "directedVotes": {
+                "M-1": "For",
+                "M-2": "For"
+              },
+              "directedLocked": true
+            },
+            {
+              "unitId": "D-5",
+              "ownerName": "Owner D-5",
+              "rawWeight": "0.10",
+              "arrearsSuspended": false,
+              "attendance": "Directed Proxy",
+              "proxyHolder": "Secretary",
+              "directedVotes": {
+                "M-1": "Abstain",
+                "M-2": "Against"
+              },
+              "directedLocked": true
+            },
+            {
+              "unitId": "D-6",
+              "ownerName": "Owner D-6",
+              "rawWeight": "0.10",
+              "arrearsSuspended": false,
+              "attendance": "Absent",
+              "proxyHolder": ""
+            }
+          ]
+        }
+      },
+      "expected": {
+        "quorum": {
+          "totalUnits": 6,
+          "totalRosterWeightScaled": 1000000,
+          "presentWeightScaled": 900000,
+          "denominatorWeightScaled": 1000000,
+          "quorumBp": 9000,
+          "quorumPct": 90,
+          "quorumMet": true
+        }
+      },
+      "assertions": [
+        {
+          "path": "motionResults",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "motionResults.0.motionId",
+          "op": "eq",
+          "value": "M-1"
+        },
+        {
+          "path": "motionResults.0.passDenominatorMode",
+          "op": "eq",
+          "value": "quorum_present"
+        },
+        {
+          "path": "motionResults.0.denominatorWeightScaled",
+          "op": "eq",
+          "value": 900000
+        },
+        {
+          "path": "motionResults.0.forWeightScaled",
+          "op": "eq",
+          "value": 800000
+        },
+        {
+          "path": "motionResults.0.againstWeightScaled",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "motionResults.0.abstainWeightScaled",
+          "op": "eq",
+          "value": 100000
+        },
+        {
+          "path": "motionResults.0.byAttendance.inPerson.forWeightScaled",
+          "op": "eq",
+          "value": 250000
+        },
+        {
+          "path": "motionResults.0.byAttendance.generalProxy.forWeightScaled",
+          "op": "eq",
+          "value": 400000
+        },
+        {
+          "path": "motionResults.0.byAttendance.directedProxy.forWeightScaled",
+          "op": "eq",
+          "value": 150000
+        },
+        {
+          "path": "motionResults.0.byAttendance.directedProxy.abstainWeightScaled",
+          "op": "eq",
+          "value": 100000
+        },
+        {
+          "path": "motionResults.0.thresholdMet",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "motionResults.0.status",
+          "op": "eq",
+          "value": "PASSED"
+        },
+        {
+          "path": "motionResults.1.motionId",
+          "op": "eq",
+          "value": "M-2"
+        },
+        {
+          "path": "motionResults.1.forWeightScaled",
+          "op": "eq",
+          "value": 600000
+        },
+        {
+          "path": "motionResults.1.againstWeightScaled",
+          "op": "eq",
+          "value": 300000
+        },
+        {
+          "path": "motionResults.1.byAttendance.generalProxy.forWeightScaled",
+          "op": "eq",
+          "value": 200000
+        },
+        {
+          "path": "motionResults.1.byAttendance.generalProxy.againstWeightScaled",
+          "op": "eq",
+          "value": 200000
+        },
+        {
+          "path": "motionResults.1.byAttendance.directedProxy.forWeightScaled",
+          "op": "eq",
+          "value": 150000
+        },
+        {
+          "path": "motionResults.1.byAttendance.directedProxy.againstWeightScaled",
+          "op": "eq",
+          "value": 100000
+        },
+        {
+          "path": "motionResults.1.thresholdMet",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "motionResults.1.status",
+          "op": "eq",
+          "value": "FAILED"
+        },
+        {
+          "path": "proxyConflicts",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "proxyConflicts.0.code",
+          "op": "eq",
+          "value": "GENERAL_PROXY_SPLIT_VOTE"
+        },
+        {
+          "path": "proxyConflicts.0.motionId",
+          "op": "eq",
+          "value": "M-2"
+        },
+        {
+          "path": "unitBreakdown.3.motionVotes.M-1",
+          "op": "eq",
+          "value": "For"
+        },
+        {
+          "path": "unitBreakdown.3.motionVotes.M-2",
+          "op": "eq",
+          "value": "For"
+        }
+      ]
+    },
+    {
+      "id": "hoa-quorum-proxy-cap-revocation-06",
+      "description": "Max proxies per holder cap warning (PROXY_CAP_EXCEEDED), In-Person duplicate proxy auto-revocation, and Virtual / Zoom check-in channel distinction",
+      "fn": "evaluateMeeting",
+      "setup": {
+        "fn": "createMeetingState",
+        "input": {
+          "meetingMeta": {
+            "associationName": "Maple Glen HOA",
+            "meetingTitle": "Proxy Cap & Hybrid Check-In Audit",
+            "meetingDate": "2026-06-15"
+          },
+          "bylaws": {
+            "quorumThresholdPct": 50,
+            "arrearsDenominatorMode": "exclude_from_denominator",
+            "motionDenominatorMode": "votes_cast",
+            "maxProxiesPerHolder": 2,
+            "inPersonRevokesProxy": true
+          },
+          "motions": [
+            {
+              "id": "M-1",
+              "title": "Motion 1: Annual Budget",
+              "thresholdType": "simple_majority"
+            }
+          ],
+          "roster": [
+            {
+              "unitId": "L-1",
+              "ownerName": "Owner L-1",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "In-Person",
+              "attendanceChannel": "Virtual / Zoom",
+              "votes": {
+                "M-1": "For"
+              }
+            },
+            {
+              "unitId": "L-2",
+              "ownerName": "Owner L-2",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "General Proxy",
+              "proxyHolder": "Owner L-1 (L-1)",
+              "votes": {
+                "M-1": "For"
+              }
+            },
+            {
+              "unitId": "L-3",
+              "ownerName": "Owner L-3",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "General Proxy",
+              "proxyHolder": "Owner L-1 (L-1)",
+              "votes": {
+                "M-1": "For"
+              }
+            },
+            {
+              "unitId": "L-4",
+              "ownerName": "Owner L-4",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "General Proxy",
+              "proxyHolder": "Owner L-1 (L-1)",
+              "votes": {
+                "M-1": "For"
+              }
+            },
+            {
+              "unitId": "L-5",
+              "ownerName": "Owner L-5",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "General Proxy",
+              "proxyHolder": "Secretary",
+              "votes": {
+                "M-1": "Against"
+              }
+            },
+            {
+              "unitId": "L-5",
+              "ownerName": "Owner L-5",
+              "rawWeight": "20",
+              "arrearsSuspended": false,
+              "attendance": "In-Person",
+              "attendanceChannel": "In-Person",
+              "votes": {
+                "M-1": "For"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "quorum": {
+          "totalUnits": 5,
+          "quorumMet": true,
+          "quorumPct": 100
+        }
+      },
+      "assertions": [
+        {
+          "path": "unitBreakdown.0.attendanceChannel",
+          "op": "eq",
+          "value": "Virtual / Zoom"
+        },
+        {
+          "path": "unitBreakdown.4.attendance",
+          "op": "eq",
+          "value": "In-Person"
+        },
+        {
+          "path": "unitBreakdown.4.proxyHolder",
+          "op": "eq",
+          "value": ""
+        },
+        {
+          "path": "proxyConflicts.0.code",
+          "op": "eq",
+          "value": "PROXY_CAP_EXCEEDED"
+        },
+        {
+          "path": "proxyConflicts.0.count",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "warnings.0.code",
+          "op": "eq",
+          "value": "IN_PERSON_REVOKED_PROXY"
+        }
+      ]
+    }
+  ]
+}

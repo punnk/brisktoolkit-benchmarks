@@ -1,0 +1,783 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "vendor-payouts",
+  "toolId": "2-11",
+  "slug": "vendor-payouts",
+  "name": "Multi-Vendor & Consignment POS CSV Commission Splitter",
+  "entrypoint": "calculateVendorPayouts",
+  "methodology": "Parses and merges Square, Shopify, Zettle, and Clover POS CSV exports using exact integer-cent arithmetic (no IEEE-754 dollar floats). Deduplicates order-level sales/marketplace taxes and partial refunds across multi-line orders, apportions batch card fees via largest-remainder rounding, deducts booth rent with carry-forward balances, and generates QBO/Xero journals and PDF/ZIP packs.",
+  "limitations": "Arithmetic settlement helper based on standard POS CSV column schemas; non-standard custom CSV exports require column mapping and independent tax/accounting review.",
+  "disclaimer": "Zero server upload; arithmetic split helper only — verify sales tax filings, accounting standards, and bank transfers independently.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "IETF RFC 4180 CSV Format Specification",
+      "url": "https://datatracker.ietf.org/doc/html/rfc4180"
+    },
+    {
+      "label": "IRS Small Business Recordkeeping",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "vendor-payouts-edge-01",
+      "label": "Shopify Odd-Cent Prorated Tax & Refund + Batch Fee Reconciliation",
+      "fn": "calculateVendorPayouts",
+      "args": [
+        "Name,Created at,Financial Status,Lineitem quantity,Lineitem name,Lineitem price,Lineitem discount,Lineitem sku,Taxes,Refunded Amount\n#SC-901,2026-11-12 09:30:00,partially_refunded,2,Oakwood Bowl,33.33,0.00,OAK-BWL-01,9.17,37.13\n#SC-901,2026-11-12 09:30:00,partially_refunded,1,Cedarwood Candle,24.50,2.50,ELM-CDL-01,9.17,37.13\n#SC-901,2026-11-12 09:30:00,partially_refunded,1,Vintage Brass Tray,41.00,0.00,DEC-TRY-01,9.17,37.13",
+        [
+          {
+            "vendorId": "V-OAK",
+            "vendorName": "Oakwood Pottery",
+            "matchType": "skuPrefix",
+            "matchValue": "OAK-",
+            "vendorKeepPct": 75,
+            "monthlyBoothRent": 10,
+            "cardFeePassThroughPct": 2.9
+          },
+          {
+            "vendorId": "V-ELM",
+            "vendorName": "Elm Street Candles",
+            "matchType": "itemPrefix",
+            "matchValue": "Cedarwood",
+            "vendorKeepPct": 70,
+            "monthlyBoothRent": 5,
+            "cardFeePassThroughPct": 2.9
+          },
+          {
+            "vendorId": "V-PINE",
+            "vendorName": "Pinehurst Vintage",
+            "matchType": "itemPrefix",
+            "matchValue": "Vintage",
+            "vendorKeepPct": 80,
+            "monthlyBoothRent": 15,
+            "cardFeePassThroughPct": 2.9
+          }
+        ],
+        {
+          "currency": "USD",
+          "taxExcluded": true,
+          "refundRetainsCardFee": true,
+          "cardFeeBaseMode": "incl_tax",
+          "cardFeeMode": "prorate_batch",
+          "totalBatchCardFeeCents": 1247
+        }
+      ],
+      "expected": {
+        "format": "shopify",
+        "currency": "USD",
+        "totals": {
+          "vendorCount": 3,
+          "unmatchedLineCount": 0,
+          "grossSalesCents": 12966,
+          "refundsCents": 3468,
+          "netSalesExTaxCents": 9498,
+          "posBatchNetSalesCents": 9498,
+          "sumVendorNetSalesCents": 9498,
+          "unmatchedNetSalesCents": 0,
+          "totalCommissionCents": 2306,
+          "totalRentCents": 3000,
+          "totalCardFeesCents": 1247,
+          "totalOpeningBalanceCents": 0,
+          "totalPayoutDueCents": 2945,
+          "totalTaxExcludedCents": 672
+        },
+        "reconciliation": {
+          "posBatchNetSalesCents": 9498,
+          "sumVendorAndUnmatchedCents": 9498,
+          "driftCents": 0,
+          "allVendorEquationsExact": true,
+          "isReconciled": true
+        },
+        "vendors": [
+          {
+            "vendorId": "V-OAK",
+            "grossPositiveExTaxCents": 6666,
+            "refundsExTaxCents": 1783,
+            "grossExTaxCents": 4883,
+            "taxExcludedCents": 345,
+            "commissionCents": 1221,
+            "cardFeeBaseCents": 7137,
+            "cardFeeCents": 641,
+            "rentCents": 1000,
+            "netPayoutCents": 2021,
+            "driftCents": 0,
+            "status": "Payout Due"
+          },
+          {
+            "vendorId": "V-ELM",
+            "grossPositiveExTaxCents": 2200,
+            "refundsExTaxCents": 588,
+            "grossExTaxCents": 1612,
+            "taxExcludedCents": 114,
+            "commissionCents": 484,
+            "cardFeeBaseCents": 2356,
+            "cardFeeCents": 212,
+            "rentCents": 500,
+            "netPayoutCents": 416,
+            "driftCents": 0,
+            "status": "Payout Due"
+          },
+          {
+            "vendorId": "V-PINE",
+            "grossPositiveExTaxCents": 4100,
+            "refundsExTaxCents": 1097,
+            "grossExTaxCents": 3003,
+            "taxExcludedCents": 213,
+            "commissionCents": 601,
+            "cardFeeBaseCents": 4390,
+            "cardFeeCents": 394,
+            "rentCents": 1500,
+            "netPayoutCents": 508,
+            "driftCents": 0,
+            "status": "Payout Due"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "reconciliation.driftCents",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "reconciliation.isReconciled",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "totals.totalCardFeesCents",
+          "op": "eq",
+          "value": 1247
+        }
+      ]
+    },
+    {
+      "id": "vendor-payouts-square-cad-02",
+      "label": "Square CA$/CAD Multi-Currency, Symmetric Half-Cent Rounding (+/-151.5 -> +/-152, 125.5 -> 126), Carry-Forward & Unmatched Hold",
+      "fn": "calculateVendorPayouts",
+      "args": [
+        "Date,Category,Item,Qty,Gross Sales,Discounts,Net Sales,Tax,Event Type,SKU\n2026-11-01,Ceramics,Stoneware Vase,1,CA$11.10,-CA$1.00,CA$10.10,CA$1.31,Payment,CER-VAS-01\n2026-11-02,Printmaking,Linocut Print,1,CAD 20.00,CAD 0.00,CAD 20.00,CAD 2.60,Payment,ART-LIN-01\n2026-11-03,Printmaking,Linocut Print,-2,-CA$30.10,CA$0.00,-CA$30.10,-CA$3.91,Refund,ART-LIN-01\n2026-11-04,Textiles,Woven Scarf,2,CA$55.20,-CA$5.00,CA$50.20,CA$6.53,Payment,TXT-SCF-01\n2026-11-05,Misc,Gift Card Holder,1,CA$15.00,CA$0.00,CA$15.00,CA$1.95,Payment,MISC-01",
+        [
+          {
+            "vendorId": "V-CER",
+            "vendorName": "Cedar Ridge Ceramics",
+            "matchType": "skuPrefix",
+            "matchValue": "CER-",
+            "vendorKeepPct": 85,
+            "monthlyBoothRent": "CA$20.00",
+            "cardFeePassThroughPct": 2.5,
+            "openingBalance": "CA$12.50"
+          },
+          {
+            "vendorId": "V-ART",
+            "vendorName": "Maple Press Studio",
+            "matchType": "skuPrefix",
+            "matchValue": "ART-",
+            "vendorKeepPct": 85,
+            "monthlyBoothRent": "CAD 10.00",
+            "cardFeePassThroughPct": 2.5,
+            "openingBalance": "-CA$5.00"
+          },
+          {
+            "vendorId": "V-TXT",
+            "vendorName": "Northern Loom Textiles",
+            "matchType": "categoryExact",
+            "matchValue": "Textiles",
+            "vendorKeepPct": 80,
+            "monthlyBoothRent": 0,
+            "cardFeePassThroughPct": 2.5
+          }
+        ],
+        {
+          "currency": "CAD",
+          "taxExcluded": true,
+          "refundRetainsCardFee": false,
+          "cardFeeBaseMode": "ex_tax",
+          "cardFeeMode": "rate"
+        }
+      ],
+      "expected": {
+        "format": "square",
+        "currency": "CAD",
+        "totals": {
+          "vendorCount": 3,
+          "unmatchedLineCount": 1,
+          "grossSalesCents": 9530,
+          "refundsCents": 3010,
+          "netSalesExTaxCents": 6520,
+          "posBatchNetSalesCents": 6520,
+          "sumVendorNetSalesCents": 5020,
+          "unmatchedNetSalesCents": 1500,
+          "totalCommissionCents": 1004,
+          "totalRentCents": 3000,
+          "totalCardFeesCents": 151,
+          "totalOpeningBalanceCents": 750,
+          "totalPayoutDueCents": 1615,
+          "totalTaxExcludedCents": 848
+        },
+        "reconciliation": {
+          "posBatchNetSalesCents": 6520,
+          "sumVendorAndUnmatchedCents": 6520,
+          "driftCents": 0,
+          "allVendorEquationsExact": true,
+          "isReconciled": true
+        },
+        "vendors": [
+          {
+            "vendorId": "V-CER",
+            "lineCount": 1,
+            "grossPositiveExTaxCents": 1010,
+            "refundsExTaxCents": 0,
+            "grossExTaxCents": 1010,
+            "taxExcludedCents": 131,
+            "commissionCents": 152,
+            "cardFeeBaseCents": 1010,
+            "cardFeeCents": 25,
+            "openingBalanceCents": 1250,
+            "rentCents": 2000,
+            "netPayoutCents": 83,
+            "driftCents": 0,
+            "status": "Payout Due"
+          },
+          {
+            "vendorId": "V-ART",
+            "lineCount": 2,
+            "grossPositiveExTaxCents": 2000,
+            "refundsExTaxCents": 3010,
+            "grossExTaxCents": -1010,
+            "taxExcludedCents": -131,
+            "commissionCents": -152,
+            "cardFeeBaseCents": 0,
+            "cardFeeCents": 0,
+            "openingBalanceCents": -500,
+            "rentCents": 1000,
+            "netPayoutCents": -2358,
+            "driftCents": 0,
+            "status": "Carry-Forward Balance Due"
+          },
+          {
+            "vendorId": "V-TXT",
+            "lineCount": 1,
+            "grossPositiveExTaxCents": 5020,
+            "refundsExTaxCents": 0,
+            "grossExTaxCents": 5020,
+            "taxExcludedCents": 653,
+            "commissionCents": 1004,
+            "cardFeeBaseCents": 5020,
+            "cardFeeCents": 126,
+            "openingBalanceCents": 0,
+            "rentCents": 0,
+            "netPayoutCents": 3890,
+            "driftCents": 0,
+            "status": "Payout Due"
+          }
+        ],
+        "unmatched": {
+          "lineCount": 1,
+          "grossPositiveExTaxCents": 1500,
+          "netPayoutCents": 1500,
+          "driftCents": 0,
+          "status": "UNMATCHED_REVIEW"
+        }
+      },
+      "assertions": [
+        {
+          "path": "reconciliation.driftCents",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "vendors.0.commissionCents",
+          "op": "eq",
+          "value": 152
+        },
+        {
+          "path": "vendors.1.commissionCents",
+          "op": "eq",
+          "value": -152
+        },
+        {
+          "path": "vendors.2.cardFeeCents",
+          "op": "eq",
+          "value": 126
+        }
+      ]
+    },
+    {
+      "id": "vendor-payouts-zettle-aud-03",
+      "label": "Zettle AU$/AUD VAT Strip, Derived Net Amount, Regex/Category Rules & Half-Cent Global Card Fee (17.5 -> 18)",
+      "fn": "calculateVendorPayouts",
+      "args": [
+        "Date,Product,Variant,SKU,Quantity,Gross Amount,Net Amount,VAT,Discount,Payment Type,Category\n2026-11-07,Eucalyptus Planter,Small,EUC-PLN-01,2,AU$66.00,AU$60.00,AU$6.00,AU$0.00,Card,Garden\n2026-11-08,Eucalyptus Planter,Small,EUC-PLN-01,-1,-AU$33.00,-AU$30.00,-AU$3.00,AU$0.00,Refund,Garden\n2026-11-09,Beeswax Taper,Pair,WAX-TPR-02,1,AUD 14.00,,AUD 1.00,AUD 4.00,Card,Candles\n2026-11-10,Coastal Print,A4,PRT-CST-01,1,AU$44.00,AU$40.00,AU$4.00,AU$0.00,Card,Art",
+        [
+          {
+            "vendorId": "V-EUC",
+            "vendorName": "Outback Ceramics",
+            "matchType": "skuPrefix",
+            "matchValue": "EUC-",
+            "vendorKeepPct": 75,
+            "monthlyBoothRent": "AU$5.00",
+            "cardFeePassThroughPct": 1.75
+          },
+          {
+            "vendorId": "V-WAX",
+            "vendorName": "Byron Beeswax",
+            "matchType": "categoryExact",
+            "matchValue": "Candles",
+            "vendorKeepPct": 70,
+            "monthlyBoothRent": 0,
+            "cardFeePassThroughPct": 1.75
+          },
+          {
+            "vendorId": "V-PRT",
+            "vendorName": "Sydney Print Co",
+            "matchType": "regex",
+            "matchValue": "^PRT-CST",
+            "vendorKeepPct": 80,
+            "monthlyBoothRent": "AUD 10.00",
+            "cardFeePassThroughPct": 1.75
+          }
+        ],
+        {
+          "currency": "AUD",
+          "taxExcluded": true,
+          "refundRetainsCardFee": false,
+          "cardFeeBaseMode": "incl_tax",
+          "cardFeeMode": "rate",
+          "globalCardFeePct": 1.75
+        }
+      ],
+      "expected": {
+        "format": "zettle",
+        "currency": "AUD",
+        "totals": {
+          "vendorCount": 3,
+          "unmatchedLineCount": 0,
+          "grossSalesCents": 10900,
+          "refundsCents": 3000,
+          "netSalesExTaxCents": 7900,
+          "posBatchNetSalesCents": 7900,
+          "sumVendorNetSalesCents": 7900,
+          "unmatchedNetSalesCents": 0,
+          "totalCommissionCents": 1820,
+          "totalRentCents": 1500,
+          "totalCardFeesCents": 153,
+          "totalOpeningBalanceCents": 0,
+          "totalPayoutDueCents": 4427,
+          "totalTaxExcludedCents": 800
+        },
+        "reconciliation": {
+          "posBatchNetSalesCents": 7900,
+          "sumVendorAndUnmatchedCents": 7900,
+          "driftCents": 0,
+          "allVendorEquationsExact": true,
+          "isReconciled": true
+        },
+        "vendors": [
+          {
+            "vendorId": "V-EUC",
+            "grossPositiveExTaxCents": 6000,
+            "refundsExTaxCents": 3000,
+            "grossExTaxCents": 3000,
+            "taxExcludedCents": 300,
+            "commissionCents": 750,
+            "cardFeeBaseCents": 3300,
+            "cardFeeCents": 58,
+            "rentCents": 500,
+            "netPayoutCents": 1692,
+            "driftCents": 0,
+            "status": "Payout Due"
+          },
+          {
+            "vendorId": "V-WAX",
+            "grossPositiveExTaxCents": 900,
+            "refundsExTaxCents": 0,
+            "grossExTaxCents": 900,
+            "taxExcludedCents": 100,
+            "commissionCents": 270,
+            "cardFeeBaseCents": 1000,
+            "cardFeeCents": 18,
+            "rentCents": 0,
+            "netPayoutCents": 612,
+            "driftCents": 0,
+            "status": "Payout Due"
+          },
+          {
+            "vendorId": "V-PRT",
+            "grossPositiveExTaxCents": 4000,
+            "refundsExTaxCents": 0,
+            "grossExTaxCents": 4000,
+            "taxExcludedCents": 400,
+            "commissionCents": 800,
+            "cardFeeBaseCents": 4400,
+            "cardFeeCents": 77,
+            "rentCents": 1000,
+            "netPayoutCents": 2123,
+            "driftCents": 0,
+            "status": "Payout Due"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "reconciliation.driftCents",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "reconciliation.isReconciled",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "vendors.1.cardFeeCents",
+          "op": "eq",
+          "value": 18
+        }
+      ]
+    },
+    {
+      "id": "vendor-payouts-us-halfcent-taxincl-04",
+      "label": "Square US$/USD Decimal-String Half-Cent Parsing (+/-1.005 -> +/-101), Parenthesized Negatives & Tax-Included Split",
+      "fn": "calculateVendorPayouts",
+      "args": [
+        "Date,Category,Item,Qty,Gross Sales,Discounts,Net Sales,Tax,Event Type,SKU\n2026-11-10,Woodwork,Walnut Coaster,1,US$1.005,US$0.00,US$1.005,US$0.10,Payment,WDW-CST-01\n2026-11-11,Woodwork,Maple Spoon,1,USD 10.00,US$0.00,USD 10.00,USD 0.80,Payment,WDW-SPN-01\n2026-11-12,Woodwork,Walnut Coaster,-1,-US$1.005,US$0.00,-US$1.005,-US$0.10,Refund,WDW-CST-01\n2026-11-13,Furniture,Heirloom Sideboard,1,\"US$1,234.50\",US$0.00,\"US$1,234.50\",US$98.76,Payment,FRN-SDB-01\n2026-11-14,Furniture,Brass Knob Refund,-1,(USD 19.99),US$0.00,(USD 19.99),-US$1.60,Refund,FRN-KNB-01",
+        [
+          {
+            "vendorId": "V-WDW",
+            "vendorName": "Berkshire Woodcraft",
+            "matchType": "skuPrefix",
+            "matchValue": "WDW-",
+            "vendorKeepPct": 85,
+            "monthlyBoothRent": 0,
+            "cardFeePassThroughPct": 2.5
+          },
+          {
+            "vendorId": "V-FRN",
+            "vendorName": "Hudson Heirloom",
+            "matchType": "skuPrefix",
+            "matchValue": "FRN-",
+            "vendorKeepPct": 80,
+            "monthlyBoothRent": "US$50.00",
+            "cardFeePassThroughPct": 2.5
+          }
+        ],
+        {
+          "currency": "USD",
+          "taxExcluded": false,
+          "refundRetainsCardFee": true,
+          "cardFeeBaseMode": "incl_tax",
+          "cardFeeMode": "rate"
+        }
+      ],
+      "expected": {
+        "format": "square",
+        "currency": "USD",
+        "totals": {
+          "vendorCount": 2,
+          "unmatchedLineCount": 0,
+          "grossSalesCents": 124551,
+          "refundsCents": 2100,
+          "netSalesExTaxCents": 122451,
+          "posBatchNetSalesCents": 132247,
+          "sumVendorNetSalesCents": 132247,
+          "unmatchedNetSalesCents": 0,
+          "totalCommissionCents": 26395,
+          "totalRentCents": 5000,
+          "totalCardFeesCents": 3363,
+          "totalOpeningBalanceCents": 0,
+          "totalPayoutDueCents": 97489,
+          "totalTaxExcludedCents": 0
+        },
+        "reconciliation": {
+          "posBatchNetSalesCents": 132247,
+          "sumVendorAndUnmatchedCents": 132247,
+          "driftCents": 0,
+          "allVendorEquationsExact": true,
+          "isReconciled": true
+        },
+        "vendors": [
+          {
+            "vendorId": "V-WDW",
+            "lineCount": 3,
+            "grossPositiveExTaxCents": 1191,
+            "refundsExTaxCents": 111,
+            "grossExTaxCents": 1080,
+            "taxExcludedCents": 0,
+            "commissionCents": 162,
+            "cardFeeBaseCents": 1191,
+            "cardFeeCents": 30,
+            "rentCents": 0,
+            "netPayoutCents": 888,
+            "driftCents": 0,
+            "status": "Payout Due"
+          },
+          {
+            "vendorId": "V-FRN",
+            "lineCount": 2,
+            "grossPositiveExTaxCents": 133326,
+            "refundsExTaxCents": 2159,
+            "grossExTaxCents": 131167,
+            "taxExcludedCents": 0,
+            "commissionCents": 26233,
+            "cardFeeBaseCents": 133326,
+            "cardFeeCents": 3333,
+            "rentCents": 5000,
+            "netPayoutCents": 96601,
+            "driftCents": 0,
+            "status": "Payout Due"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "reconciliation.driftCents",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "totals.totalTaxExcludedCents",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "vendors.0.grossPositiveExTaxCents",
+          "op": "eq",
+          "value": 1191
+        },
+        {
+          "path": "vendors.0.refundsExTaxCents",
+          "op": "eq",
+          "value": 111
+        }
+      ]
+    },
+    {
+      "id": "vendor-payouts-shopify-fullrefund-05",
+      "label": "Shopify Inferred Full Refund, Blank-SKU Item Fallback & Prorated Batch Card Fee Reconciliation",
+      "fn": "calculateVendorPayouts",
+      "args": [
+        "Name,Created at,Financial Status,Lineitem quantity,Lineitem name,Lineitem price,Lineitem discount,Lineitem sku,Taxes,Refunded Amount\n#2001,2026-11-15 10:00:00,refunded,2,Oakwood Mug,US$25.00,US$0.00,OAK-MUG-01,US$4.00,\n#2002,2026-11-16 11:15:00,paid,-1,OAK-Plate Seconds,US$35.00,US$0.00,,US$0.00,US$0.00\n#2003,2026-11-17 13:45:00,paid,1,Cedarwood Diffuser,USD 45.00,USD 5.00,ELM-DIF-01,USD 6.80,USD 0.00\n#2003,2026-11-17 13:45:00,paid,1,Vintage Quilt,USD 45.00,USD 0.00,VIN-QLT-01,USD 6.80,USD 0.00",
+        [
+          {
+            "vendorId": "V-OAK",
+            "vendorName": "Oakwood Pottery",
+            "matchType": "skuPrefix",
+            "matchValue": "OAK-",
+            "vendorKeepPct": 75,
+            "monthlyBoothRent": 10,
+            "cardFeePassThroughPct": 2.9
+          },
+          {
+            "vendorId": "V-ELM",
+            "vendorName": "Elm Street Candles",
+            "matchType": "skuPrefix",
+            "matchValue": "ELM-",
+            "vendorKeepPct": 70,
+            "monthlyBoothRent": 5,
+            "cardFeePassThroughPct": 2.9
+          },
+          {
+            "vendorId": "V-VIN",
+            "vendorName": "Pinehurst Vintage",
+            "matchType": "itemPrefix",
+            "matchValue": "Vintage",
+            "vendorKeepPct": 80,
+            "monthlyBoothRent": 15,
+            "cardFeePassThroughPct": 2.9
+          }
+        ],
+        {
+          "currency": "USD",
+          "taxExcluded": true,
+          "refundRetainsCardFee": true,
+          "cardFeeBaseMode": "incl_tax",
+          "cardFeeMode": "prorate_batch",
+          "totalBatchCardFeeCents": 301,
+          "matchSkuPrefixAgainstItemWhenBlank": true
+        }
+      ],
+      "expected": {
+        "format": "shopify",
+        "currency": "USD",
+        "totals": {
+          "vendorCount": 3,
+          "unmatchedLineCount": 0,
+          "grossSalesCents": 13500,
+          "refundsCents": 8500,
+          "netSalesExTaxCents": 5000,
+          "posBatchNetSalesCents": 5000,
+          "sumVendorNetSalesCents": 5000,
+          "unmatchedNetSalesCents": 0,
+          "totalCommissionCents": 1225,
+          "totalRentCents": 3000,
+          "totalCardFeesCents": 301,
+          "totalOpeningBalanceCents": 0,
+          "totalPayoutDueCents": 474,
+          "totalTaxExcludedCents": 680
+        },
+        "reconciliation": {
+          "posBatchNetSalesCents": 5000,
+          "sumVendorAndUnmatchedCents": 5000,
+          "driftCents": 0,
+          "allVendorEquationsExact": true,
+          "isReconciled": true
+        },
+        "vendors": [
+          {
+            "vendorId": "V-OAK",
+            "lineCount": 2,
+            "grossPositiveExTaxCents": 5000,
+            "refundsExTaxCents": 8500,
+            "grossExTaxCents": -3500,
+            "taxExcludedCents": 0,
+            "commissionCents": -875,
+            "cardFeeBaseCents": 5400,
+            "cardFeeCents": 112,
+            "rentCents": 1000,
+            "netPayoutCents": -3737,
+            "driftCents": 0,
+            "status": "Carry-Forward Balance Due"
+          },
+          {
+            "vendorId": "V-ELM",
+            "lineCount": 1,
+            "grossPositiveExTaxCents": 4000,
+            "refundsExTaxCents": 0,
+            "grossExTaxCents": 4000,
+            "taxExcludedCents": 320,
+            "commissionCents": 1200,
+            "cardFeeBaseCents": 4320,
+            "cardFeeCents": 89,
+            "rentCents": 500,
+            "netPayoutCents": 2211,
+            "driftCents": 0,
+            "status": "Payout Due"
+          },
+          {
+            "vendorId": "V-VIN",
+            "lineCount": 1,
+            "grossPositiveExTaxCents": 4500,
+            "refundsExTaxCents": 0,
+            "grossExTaxCents": 4500,
+            "taxExcludedCents": 360,
+            "commissionCents": 900,
+            "cardFeeBaseCents": 4860,
+            "cardFeeCents": 100,
+            "rentCents": 1500,
+            "netPayoutCents": 2000,
+            "driftCents": 0,
+            "status": "Payout Due"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "reconciliation.driftCents",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "reconciliation.isReconciled",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "totals.totalCardFeesCents",
+          "op": "eq",
+          "value": 301
+        },
+        {
+          "path": "vendors.0.status",
+          "op": "eq",
+          "value": "Carry-Forward Balance Due"
+        }
+      ]
+    },
+    {
+      "id": "vendor-payouts-clover-merge-06",
+      "label": "Clover + Shopify Multi-File Merge & Marketplace Facilitator Tax Exclusion",
+      "fn": "calculateVendorPayouts",
+      "args": [
+        [
+          "Order ID,Order Date,Item Name,SKU,Category,Quantity,Price,Discount,Line Item Total,Tax Amount,Refunded,Tender\nCLV-1,2026-11-01,Oakwood Bowl,OAK-01,Ceramics,2,$25.00,$5.00,$45.00,$3.60,false,Card\nCLV-2,2026-11-02,Oakwood Bowl,OAK-01,Ceramics,1,$25.00,$0.00,$25.00,$2.00,true,Card",
+          "Name,Created at,Financial Status,Lineitem quantity,Lineitem name,Lineitem price,Lineitem discount,Lineitem sku,Taxes,Refunded Amount,Sales Channel,Marketplace Facilitator Tax\n#MKT-1,2026-11-03,paid,1,Cedarwood Candle,40.00,0.00,ELM-01,3.20,0.00,Etsy Marketplace,3.20"
+        ],
+        [
+          {
+            "vendorId": "V-OAK",
+            "vendorName": "Oakwood Pottery",
+            "matchType": "skuPrefix",
+            "matchValue": "OAK-",
+            "vendorKeepPct": 80,
+            "monthlyBoothRent": 5,
+            "cardFeePassThroughPct": 2.5
+          },
+          {
+            "vendorId": "V-ELM",
+            "vendorName": "Elm Street Candles",
+            "matchType": "skuPrefix",
+            "matchValue": "ELM-",
+            "vendorKeepPct": 75,
+            "monthlyBoothRent": 0,
+            "cardFeePassThroughPct": 2.5
+          }
+        ],
+        {
+          "currency": "USD",
+          "taxExcluded": true,
+          "excludeMarketplaceTax": true,
+          "refundRetainsCardFee": true,
+          "cardFeeBaseMode": "incl_tax",
+          "cardFeeMode": "rate"
+        }
+      ],
+      "expected": {
+        "format": "merged",
+        "currency": "USD",
+        "totals": {
+          "vendorCount": 2,
+          "unmatchedLineCount": 0,
+          "grossSalesCents": 8500,
+          "refundsCents": 2500,
+          "netSalesExTaxCents": 6000,
+          "totalCommissionCents": 1400,
+          "totalRentCents": 500,
+          "totalCardFeesCents": 222,
+          "totalPayoutDueCents": 3878,
+          "totalTaxExcludedCents": 160,
+          "marketplaceFacilitatorTaxExcludedCents": 320
+        },
+        "reconciliation": {
+          "driftCents": 0,
+          "isReconciled": true
+        }
+      },
+      "assertions": [
+        {
+          "path": "reconciliation.driftCents",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "vendors.0.netPayoutCents",
+          "op": "eq",
+          "value": 978
+        },
+        {
+          "path": "vendors.1.netPayoutCents",
+          "op": "eq",
+          "value": 2900
+        },
+        {
+          "path": "totals.marketplaceFacilitatorTaxExcludedCents",
+          "op": "eq",
+          "value": 320
+        }
+      ]
+    }
+  ]
+}

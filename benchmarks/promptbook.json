@@ -1,0 +1,617 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "promptbook",
+  "toolId": "2-05",
+  "slug": "promptbook",
+  "name": "Stage Manager Calling Script Margin-Expander & Prompt Book",
+  "entrypoint": "computePromptLayout",
+  "methodology": "Parses unencrypted PDF byte structures purely in volatile browser RAM, computes affine page scaling from acting-edition trims (5.5x8.5 in, 6x9 in) onto US Letter or ISO A4 sheets with asymmetric LH/RH 3-ring binder gutters and LX/SX/PX/Standby-Go cue margins, and optionally interleaves facing Proscenium/Thrust/Arena blocking pages.",
+  "limitations": "Supports open, unencrypted PDFs only and refuses password-protected or DRM-locked files. Does not reflow raw PDF text streams or render non-PDF Word documents.",
+  "disclaimer": "For authorized theatrical rehearsal/production use only. Supports open-password-free scripts; refuses DRM/password bypass.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "ISO 32000-2 PDF Specification",
+      "url": "https://www.iso.org/standard/75839.html"
+    },
+    {
+      "label": "Actors' Equity Association",
+      "url": "https://www.actorsequity.org/"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "promptbook-edge-01",
+      "label": "Left-Handed A4 4-Ring Thrust Spread + Facing Blocking",
+      "fn": "computePromptLayout",
+      "input": {
+        "pageSize": "A4",
+        "handedness": "left-handed",
+        "punchPattern": "eu-4ring",
+        "cueMarginIn": 3,
+        "gutterOffsetIn": 0.625,
+        "outerMarginIn": 0.375,
+        "scriptScale": 0.8,
+        "cueColumns": [
+          "LX",
+          "SX",
+          "PX",
+          "Fly",
+          "Standby-Go"
+        ],
+        "cueRuler": true,
+        "threeHolePunch": true,
+        "includeFacingBlocking": true,
+        "stageShape": "Thrust"
+      },
+      "expected": {
+        "pageSize": {
+          "name": "A4",
+          "widthPt": 595.28,
+          "heightPt": 841.89
+        },
+        "handedness": "left-handed",
+        "handednessPreset": "left_handed",
+        "margins": {
+          "cueMarginIn": 3,
+          "cueWidthPt": 216,
+          "gutterOffsetIn": 0.625,
+          "binderGutterPt": 45,
+          "outerMarginIn": 0.375,
+          "outerMarginPt": 27,
+          "gapPt": 10
+        },
+        "scriptBox": {
+          "availX": 253,
+          "availY": 27,
+          "availWidth": 297.28,
+          "availHeight": 787.89
+        },
+        "binder": {
+          "side": "right",
+          "pattern": "eu-4ring",
+          "x": 550.28,
+          "width": 45,
+          "height": 841.89,
+          "centerX": 572.78
+        },
+        "cueRuler": {
+          "side": "left",
+          "x": 27,
+          "y": 27,
+          "width": 216,
+          "height": 787.89,
+          "tickIntervalPt": 18
+        },
+        "includeFacingBlocking": true,
+        "facingBlocking": {
+          "enabled": true,
+          "stageShape": "Thrust",
+          "binderSide": "left",
+          "binderCenterX": 22.5
+        }
+      },
+      "assertions": [
+        {
+          "path": "binder.holePunches",
+          "op": "length",
+          "value": 4
+        },
+        {
+          "path": "binder.holePunches.0.radiusPt",
+          "op": "eq",
+          "value": 8.5
+        },
+        {
+          "path": "cueRuler.columns",
+          "op": "length",
+          "value": 5
+        },
+        {
+          "path": "cueRuler.columns.0.width",
+          "op": "eq",
+          "value": 43.2
+        },
+        {
+          "path": "cueRuler.ticks",
+          "op": "length",
+          "value": 42
+        },
+        {
+          "path": "cueRuler.ticks.0.y",
+          "op": "eq",
+          "value": 778.89
+        },
+        {
+          "path": "cueRuler.ticks.3.isMajor",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "scriptBox.availWidth",
+          "op": "gte",
+          "value": 144
+        },
+        {
+          "path": "facingBlocking.holePunches",
+          "op": "length",
+          "value": 4
+        },
+        {
+          "path": "warnings",
+          "op": "length",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "promptbook-rh-letter-02",
+      "label": "Right-Handed US Letter 3-Ring Broadway Standard",
+      "fn": "computePromptLayout",
+      "input": {
+        "pageSize": "LETTER",
+        "handedness": "right-handed",
+        "punchPattern": "us-3ring",
+        "cueMarginIn": 3.25,
+        "gutterOffsetIn": 0.625,
+        "outerMarginIn": 0.375,
+        "includeFacingBlocking": false,
+        "stageShape": "Proscenium"
+      },
+      "expected": {
+        "pageSize": {
+          "name": "LETTER",
+          "widthPt": 612,
+          "heightPt": 792,
+          "widthIn": 8.5,
+          "heightIn": 11
+        },
+        "handedness": "right-handed",
+        "handednessPreset": "right_handed",
+        "margins": {
+          "cueWidthPt": 234,
+          "binderGutterPt": 45,
+          "outerMarginPt": 27,
+          "gapPt": 10
+        },
+        "scriptBox": {
+          "availX": 45,
+          "availY": 27,
+          "availWidth": 296,
+          "availHeight": 738
+        },
+        "binder": {
+          "side": "left",
+          "pattern": "us-3ring",
+          "x": 0,
+          "width": 45,
+          "height": 792,
+          "centerX": 22.5,
+          "holePunches": [
+            {
+              "index": 1,
+              "cx": 22.5,
+              "cy": 90,
+              "radiusPt": 9
+            },
+            {
+              "index": 2,
+              "cx": 22.5,
+              "cy": 396,
+              "radiusPt": 9
+            },
+            {
+              "index": 3,
+              "cx": 22.5,
+              "cy": 702,
+              "radiusPt": 9
+            }
+          ]
+        },
+        "cueRuler": {
+          "side": "right",
+          "x": 351,
+          "y": 27,
+          "width": 234,
+          "height": 738,
+          "bodyTopY": 747,
+          "tickIntervalPt": 18
+        },
+        "includeFacingBlocking": false
+      },
+      "assertions": [
+        {
+          "path": "cueRuler.columns",
+          "op": "length",
+          "value": 5
+        },
+        {
+          "path": "cueRuler.columns.0.width",
+          "op": "eq",
+          "value": 46.8
+        },
+        {
+          "path": "cueRuler.ticks",
+          "op": "length",
+          "value": 39
+        },
+        {
+          "path": "cueRuler.ticks.0.y",
+          "op": "eq",
+          "value": 729
+        },
+        {
+          "path": "cueRuler.ticks.3.y",
+          "op": "eq",
+          "value": 675
+        },
+        {
+          "path": "cueRuler.ticks.3.isMajor",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "warnings",
+          "op": "length",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "promptbook-lh-letter-03",
+      "label": "Left-Handed US Letter 3-Ring Arena Spread + Half-Inch Cue Ruler Ticks",
+      "fn": "computePromptLayout",
+      "input": {
+        "pageSize": "LETTER",
+        "handedness": "left-handed",
+        "punchPattern": "us-3ring",
+        "cueMarginIn": 3,
+        "gutterOffsetIn": 0.75,
+        "outerMarginIn": 0.375,
+        "tickIntervalPt": 36,
+        "cueColumns": [
+          "LX",
+          "SX",
+          "Fly",
+          "Go"
+        ],
+        "includeFacingBlocking": true,
+        "stageShape": "Arena"
+      },
+      "expected": {
+        "pageSize": {
+          "name": "LETTER",
+          "widthPt": 612,
+          "heightPt": 792
+        },
+        "handedness": "left-handed",
+        "handednessPreset": "left_handed",
+        "margins": {
+          "cueWidthPt": 216,
+          "binderGutterPt": 54,
+          "outerMarginPt": 27
+        },
+        "scriptBox": {
+          "availX": 253,
+          "availWidth": 305,
+          "availHeight": 738
+        },
+        "binder": {
+          "side": "right",
+          "pattern": "us-3ring",
+          "x": 558,
+          "width": 54,
+          "centerX": 585,
+          "holePunches": [
+            {
+              "index": 1,
+              "cx": 585,
+              "cy": 90,
+              "radiusPt": 9
+            },
+            {
+              "index": 2,
+              "cx": 585,
+              "cy": 396,
+              "radiusPt": 9
+            },
+            {
+              "index": 3,
+              "cx": 585,
+              "cy": 702,
+              "radiusPt": 9
+            }
+          ]
+        },
+        "cueRuler": {
+          "side": "left",
+          "x": 27,
+          "width": 216,
+          "tickIntervalPt": 36
+        },
+        "facingBlocking": {
+          "enabled": true,
+          "stageShape": "Arena",
+          "binderSide": "left",
+          "binderCenterX": 27
+        }
+      },
+      "assertions": [
+        {
+          "path": "cueRuler.columns",
+          "op": "length",
+          "value": 4
+        },
+        {
+          "path": "cueRuler.columns.0.width",
+          "op": "eq",
+          "value": 54
+        },
+        {
+          "path": "cueRuler.columns.3.name",
+          "op": "eq",
+          "value": "Go"
+        },
+        {
+          "path": "cueRuler.ticks",
+          "op": "length",
+          "value": 19
+        },
+        {
+          "path": "cueRuler.ticks.0.y",
+          "op": "eq",
+          "value": 711
+        },
+        {
+          "path": "cueRuler.ticks.1.y",
+          "op": "eq",
+          "value": 675
+        },
+        {
+          "path": "facingBlocking.grid.width",
+          "op": "eq",
+          "value": 140.8
+        },
+        {
+          "path": "facingBlocking.grid.height",
+          "op": "eq",
+          "value": 140.8
+        }
+      ]
+    },
+    {
+      "id": "promptbook-rh-a4-04",
+      "label": "Right-Handed A4 2-Ring Narrow Script Warning + Explicit Scale Cap",
+      "fn": "computePromptLayout",
+      "input": {
+        "pageSize": "A4",
+        "handedness": "right-handed",
+        "punchPattern": "eu-2ring",
+        "cueMarginIn": 4.8,
+        "gutterOffsetIn": 1,
+        "outerMarginIn": 0.375,
+        "tickIntervalPt": 12,
+        "scriptScale": 0.2,
+        "cueColumns": [
+          "LX",
+          "SX",
+          "PX",
+          "Rail",
+          "Deck",
+          "GO"
+        ],
+        "includeFacingBlocking": true,
+        "stageShape": "Proscenium"
+      },
+      "expected": {
+        "pageSize": {
+          "name": "A4",
+          "widthPt": 595.28,
+          "heightPt": 841.89
+        },
+        "handedness": "right-handed",
+        "affineTransform": {
+          "scale": 0.2,
+          "scalePct": 20,
+          "offsetX": 72,
+          "offsetY": 336.756
+        },
+        "scriptBox": {
+          "x": 72,
+          "y": 336.756,
+          "width": 119.056,
+          "height": 168.378,
+          "availX": 72,
+          "availWidth": 140.68,
+          "availHeight": 787.89
+        },
+        "binder": {
+          "side": "left",
+          "pattern": "eu-2ring",
+          "x": 0,
+          "width": 72,
+          "centerX": 36
+        },
+        "cueRuler": {
+          "side": "right",
+          "x": 222.68,
+          "width": 345.6,
+          "tickIntervalPt": 12
+        }
+      },
+      "assertions": [
+        {
+          "path": "binder.holePunches",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "binder.holePunches.0.cx",
+          "op": "eq",
+          "value": 36
+        },
+        {
+          "path": "cueRuler.columns",
+          "op": "length",
+          "value": 6
+        },
+        {
+          "path": "cueRuler.columns.0.width",
+          "op": "eq",
+          "value": 57.6
+        },
+        {
+          "path": "cueRuler.ticks",
+          "op": "length",
+          "value": 63
+        },
+        {
+          "path": "warnings",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "warnings.0.code",
+          "op": "eq",
+          "value": "SCRIPT_BELOW_2_IN"
+        },
+        {
+          "path": "warnings.1.code",
+          "op": "eq",
+          "value": "TOO_MANY_CUE_COLUMNS"
+        }
+      ]
+    },
+    {
+      "id": "promptbook-rotated-gutter-05",
+      "label": "Right-Handed Letter 90-Degree Rotated Script with Zero Binder Gutter",
+      "fn": "computePromptLayout",
+      "input": {
+        "pageSize": "LETTER",
+        "handedness": "right-handed",
+        "punchPattern": "us-3ring",
+        "cueMarginIn": 2.5,
+        "gutterOffsetIn": 0,
+        "outerMarginIn": 0.375,
+        "rotate": 90,
+        "tickIntervalPt": 18,
+        "includeFacingBlocking": false
+      },
+      "expected": {
+        "pageSize": {
+          "name": "LETTER",
+          "widthPt": 612,
+          "heightPt": 792
+        },
+        "handedness": "right-handed",
+        "margins": {
+          "cueWidthPt": 180,
+          "binderGutterPt": 0,
+          "outerMarginPt": 27
+        },
+        "affineTransform": {
+          "a": 0,
+          "b": -0.498737,
+          "c": 0.498737,
+          "d": 0,
+          "e": 0,
+          "f": 548.613636,
+          "rotateDeg": 90
+        },
+        "scriptBox": {
+          "x": 0,
+          "y": 243.3864,
+          "width": 395,
+          "height": 305.2273,
+          "availX": 0,
+          "availWidth": 395,
+          "availHeight": 738
+        },
+        "binder": {
+          "side": "left",
+          "x": 0,
+          "width": 0,
+          "centerX": 0
+        },
+        "cueRuler": {
+          "side": "right",
+          "x": 405,
+          "width": 180,
+          "tickIntervalPt": 18
+        }
+      },
+      "assertions": [
+        {
+          "path": "binder.holePunches",
+          "op": "length",
+          "value": 3
+        },
+        {
+          "path": "cueRuler.columns",
+          "op": "length",
+          "value": 5
+        },
+        {
+          "path": "cueRuler.columns.0.width",
+          "op": "eq",
+          "value": 36
+        },
+        {
+          "path": "cueRuler.ticks",
+          "op": "length",
+          "value": 39
+        },
+        {
+          "path": "warnings",
+          "op": "length",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "promptbook-acting-trim-06",
+      "name": "Acting Edition 6x9 Auto-Scale to Letter + Single-Sided Left Script Mode",
+      "fn": "computePromptLayout",
+      "input": {
+        "trimPreset": "ACTING_6X9",
+        "pageSideMode": "single_script_left",
+        "cueMarginIn": 3,
+        "gutterOffsetIn": 0.625,
+        "standbyWarnGoTicks": true,
+        "blockingGridWatermark": "ACT I · MAIN STAGE"
+      },
+      "expected": {
+        "handedness": "right-handed",
+        "pageSideMode": "single_script_left",
+        "trimPreset": "ACTING_6X9",
+        "includeFacingBlocking": false,
+        "pageSize": {
+          "name": "LETTER",
+          "widthPt": 612,
+          "heightPt": 792
+        },
+        "affineTransform": {
+          "scalePct": 72.69
+        }
+      },
+      "assertions": [
+        {
+          "path": "standbyWarnGoTicks",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "blockingGridWatermark",
+          "op": "eq",
+          "value": "ACT I · MAIN STAGE"
+        },
+        {
+          "path": "warnings",
+          "op": "length",
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

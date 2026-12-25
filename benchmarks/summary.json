@@ -1,0 +1,189 @@
+{
+  "schema": "brisktoolkit-benchmarks-summary-v1",
+  "generatedAt": "2026-12-25T05:45:28.879Z",
+  "totalSuites": 20,
+  "passedSuites": 20,
+  "totalVectors": 121,
+  "tools": [
+    {
+      "id": "2-01",
+      "slug": "storypole",
+      "entrypoint": "solveStoryPole",
+      "limitations": "Assumes a level starter-strip baseline along a single rectangular wall elevation with uniform plank height and constant exposure. Does not model trim/drip-cap flashing clearances, J-channel deductions, sloped gable/rake cuts, wall framing irregularities, or manufacturer-specific climate-zone (e.g., HZ5 vs. HZ10) headlap overrides beyond user-supplied minOverlap.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/storypole.json"
+    },
+    {
+      "id": "2-02",
+      "slug": "knockout",
+      "entrypoint": "evaluateKnockoutLayout",
+      "limitations": "Uses standard UL/NEMA locknut, Myers Hub, and Greenlee/M18 die cup dimensions; does not replace physical caliper checks on heavy-duty grounding bushings, explosion-proof fittings, or custom NEMA 3R/4X flange stiffeners.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/knockout.json"
+    },
+    {
+      "id": "2-03",
+      "slug": "adaplumbing",
+      "entrypoint": "solveAdaPlumbing",
+      "limitations": "Reference layout aid only—not stamped MEP or architectural drawings. Does not model wall-carrier structural stud deflection, local Authority Having Jurisdiction (AHJ) amendments, or custom manufacturer rough-in deviations beyond user inputs.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/adaplumbing.json"
+    },
+    {
+      "id": "2-04",
+      "slug": "clamshell",
+      "entrypoint": "calculateClamshell",
+      "limitations": "Assumes square book blocks and uniform millboard/buckram thickness; does not model curved spine rounding, extreme warp recovery, or adhesive moisture expansion.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/clamshell.json"
+    },
+    {
+      "id": "2-05",
+      "slug": "promptbook",
+      "entrypoint": "computePromptLayout",
+      "limitations": "Supports open, unencrypted PDFs only and refuses password-protected or DRM-locked files. Does not reflow raw PDF text streams or render non-PDF Word documents.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/promptbook.json"
+    },
+    {
+      "id": "2-06",
+      "slug": "callnumbers",
+      "entrypoint": "sortCallNumbers",
+      "limitations": "Implements standard LCC and Dewey collation rules; institution-specific local Cutter overrides or non-standard shelving location prefixes may require custom prefix rules.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/callnumbers.json"
+    },
+    {
+      "id": "2-07",
+      "slug": "syllabusshift",
+      "entrypoint": "shiftSyllabusSchedule",
+      "limitations": "Deterministic rule engine only; assumes regular weekly meeting cadences and user-supplied holiday/Legislative Day overrides rather than scraping private university registrar portals.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/syllabusshift.json"
+    },
+    {
+      "id": "2-08",
+      "slug": "testingrooms",
+      "entrypoint": "planTestingRooms",
+      "limitations": "Backtracking budget is bounded (MAX_BACKTRACK_STATES = 500) for predictable browser latency; unusually constrained multi-room graphs may require manual proctor capacity adjustments.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/testingrooms.json"
+    },
+    {
+      "id": "2-09",
+      "slug": "cbpmid",
+      "entrypoint": "generateMidBatch",
+      "limitations": "Formatting and collision-screening helper per 19 CFR Part 102 Appendix only; does not query live CBP ACE portals or replace licensed customs broker verification.",
+      "vectorCount": 7,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/cbpmid.json"
+    },
+    {
+      "id": "2-10",
+      "slug": "allergen-labels",
+      "entrypoint": "analyzeRecipeRow",
+      "limitations": "Assistive keyword-highlighting and layout verification only; cannot replace statutory supplier allergen audits, cross-contamination PAL assessments, or physical ruler inspection by the FBO.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/allergen-labels.json"
+    },
+    {
+      "id": "2-11",
+      "slug": "vendor-payouts",
+      "entrypoint": "calculateVendorPayouts",
+      "limitations": "Arithmetic settlement helper based on standard POS CSV column schemas; non-standard custom CSV exports require column mapping and independent tax/accounting review.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/vendor-payouts.json"
+    },
+    {
+      "id": "2-12",
+      "slug": "nurse-breaks",
+      "entrypoint": "planNurseBreaks",
+      "limitations": "Administrative break-wave aid using anonymous pod labels only; does not account for real-time patient acuity changes, float pool credentialing, or union contract rules beyond configured ratios.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/nurse-breaks.json"
+    },
+    {
+      "id": "2-13",
+      "slug": "pharmacy-rotation",
+      "entrypoint": "solveStationRotation",
+      "limitations": "Zero-PHI administrative station scheduler only; does not track state technician-to-pharmacist supervision ratios or prescription queue volume spikes.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/pharmacy-rotation.json"
+    },
+    {
+      "id": "2-14",
+      "slug": "schedule-b",
+      "entrypoint": "screenScheduleB",
+      "limitations": "Screening and formatting helper only, not CPA tax advice; complex non-cash appraisal rules, related-party aggregation, and state charity filings require qualified tax counsel.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/schedule-b.json"
+    },
+    {
+      "id": "2-15",
+      "slug": "hoa-quorum",
+      "entrypoint": "evaluateMeeting",
+      "limitations": "Arithmetic tally and audit helper only; HOA legal counsel must confirm governing CC&R arrears rules, statutory proxy caps, and electronic voting validity.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/hoa-quorum.json"
+    },
+    {
+      "id": "2-16",
+      "slug": "flightplan-convert",
+      "entrypoint": "convertFlightPlan",
+      "limitations": "Offline simulation and desk pre-planning format utility only; NOT certified for real-world aviation navigation and excludes SID/STAR/approach procedure database expansions.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/flightplan-convert.json"
+    },
+    {
+      "id": "2-17",
+      "slug": "sat-chirp",
+      "entrypoint": "generateSatelliteChannels",
+      "limitations": "Generates static pass-step memories rather than live TLE orbital tracking; operators must verify current satellite operational status and regional amateur band plans before transmitting.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/sat-chirp.json"
+    },
+    {
+      "id": "2-18",
+      "slug": "knit-invert",
+      "entrypoint": "flatToRound",
+      "limitations": "Designed for rectangular motif repeats and stitch panels; shaped garments with short rows or complex variable stitch-count lace require manual edge verification.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/knit-invert.json"
+    },
+    {
+      "id": "2-19",
+      "slug": "dcim-cleaner",
+      "entrypoint": "classifyDcimFiles",
+      "limitations": "Operates on local file metadata and ISOBMFF mvhd headers without decoding video frames or modifying files directly; users must review _Review_Trash/ before permanent deletion.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/dcim-cleaner.json"
+    },
+    {
+      "id": "2-20",
+      "slug": "customs-packing",
+      "entrypoint": "evaluatePackingPlan",
+      "limitations": "Preparation and valuation helper using static editable FX reference rates; not customs brokerage or legal advice—declarants must confirm current forms and official exchange rates with CBSA, CBP, or HMRC.",
+      "vectorCount": 6,
+      "passed": true,
+      "benchmarkPath": "/benchmarks/customs-packing.json"
+    }
+  ]
+}

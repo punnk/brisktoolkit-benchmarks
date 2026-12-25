@@ -1,0 +1,965 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "sat-chirp",
+  "toolId": "2-17",
+  "slug": "sat-chirp",
+  "name": "Ham Radio Satellite Doppler-Stepped CHIRP CSV Generator",
+  "entrypoint": "generateSatelliteChannels",
+  "methodology": "Computes 3-step and 5-step Doppler-shifted VHF/UHF uplink and downlink memory banks from AMSAT/SatNOGS FM transponder presets and custom satellites. Enforces TX-only CTCSS tone placement (disabling RX TSQL), Baofeng tuning step checks, reserved channel offsets, and multi-radio CSV formatting for CHIRP, RT Systems, Icom, Yaesu, and AnyTone.",
+  "limitations": "Generates static pass-step memories rather than live TLE orbital tracking; operators must verify current satellite operational status and regional amateur band plans before transmitting.",
+  "disclaimer": "Public AMSAT/SatNOGS reference metadata; operators must follow local amateur radio license band plans, power limits, and verify active satellite transponder status before transmitting.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "AMSAT FM Satellite Frequency Summary",
+      "url": "https://www.amsat.org/fm-satellite-summary/"
+    },
+    {
+      "label": "SatNOGS Open Satellite Database",
+      "url": "https://db.satnogs.org/"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "sat-chirp-edge-01",
+      "description": "Canonical SO-50 (74.4 Hz arming + 67.0 Hz 5-step RX Doppler) and AO-91 (67.0 Hz 5-step TX Doppler) starting at slot 8 while skipping reserved slot range 10-12",
+      "fn": "generateSatelliteChannels",
+      "args": [
+        [
+          "SO-50",
+          "AO-91"
+        ],
+        {
+          "startLocation": 8,
+          "reservedLocations": "10-12",
+          "stepMode": "5-step",
+          "maxShift70cmKhz": 10,
+          "maxShift2mKhz": 0,
+          "maxNameLength": 8,
+          "includeArmingChannel": true,
+          "format": "chirp"
+        }
+      ],
+      "expected": {
+        "summary": {
+          "satelliteCount": 2,
+          "channelCount": 11,
+          "startLocation": 8,
+          "endLocation": 21,
+          "skippedReservedCount": 3
+        },
+        "advisories": [
+          {
+            "code": "SO50_ARMING_CHANNEL",
+            "severity": "info"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "channels",
+          "op": "length",
+          "value": 11
+        },
+        {
+          "path": "channels.0.location",
+          "op": "eq",
+          "value": 8
+        },
+        {
+          "path": "channels.0.name",
+          "op": "eq",
+          "value": "SO50 ARM"
+        },
+        {
+          "path": "channels.0.isArming",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "channels.0.ctcssHz",
+          "op": "eq",
+          "value": 74.4
+        },
+        {
+          "path": "channels.0.rxMHz",
+          "op": "eq",
+          "value": 436.795
+        },
+        {
+          "path": "channels.0.txMHz",
+          "op": "eq",
+          "value": 145.85
+        },
+        {
+          "path": "channels.1.location",
+          "op": "eq",
+          "value": 9
+        },
+        {
+          "path": "channels.1.name",
+          "op": "eq",
+          "value": "SO50 A"
+        },
+        {
+          "path": "channels.1.ctcssHz",
+          "op": "eq",
+          "value": 67
+        },
+        {
+          "path": "channels.1.rxMHz",
+          "op": "eq",
+          "value": 436.805
+        },
+        {
+          "path": "channels.2.location",
+          "op": "eq",
+          "value": 13
+        },
+        {
+          "path": "channels.2.name",
+          "op": "eq",
+          "value": "SO50 AM"
+        },
+        {
+          "path": "channels.2.rxMHz",
+          "op": "eq",
+          "value": 436.8
+        },
+        {
+          "path": "channels.3.location",
+          "op": "eq",
+          "value": 14
+        },
+        {
+          "path": "channels.3.rxMHz",
+          "op": "eq",
+          "value": 436.795
+        },
+        {
+          "path": "channels.4.location",
+          "op": "eq",
+          "value": 15
+        },
+        {
+          "path": "channels.4.rxMHz",
+          "op": "eq",
+          "value": 436.79
+        },
+        {
+          "path": "channels.5.location",
+          "op": "eq",
+          "value": 16
+        },
+        {
+          "path": "channels.5.name",
+          "op": "eq",
+          "value": "SO50 L"
+        },
+        {
+          "path": "channels.5.rxMHz",
+          "op": "eq",
+          "value": 436.785
+        },
+        {
+          "path": "channels.6.location",
+          "op": "eq",
+          "value": 17
+        },
+        {
+          "path": "channels.6.name",
+          "op": "eq",
+          "value": "AO91 A"
+        },
+        {
+          "path": "channels.6.ctcssHz",
+          "op": "eq",
+          "value": 67
+        },
+        {
+          "path": "channels.6.rxMHz",
+          "op": "eq",
+          "value": 145.96
+        },
+        {
+          "path": "channels.6.txMHz",
+          "op": "eq",
+          "value": 435.24
+        },
+        {
+          "path": "channels.7.txMHz",
+          "op": "eq",
+          "value": 435.245
+        },
+        {
+          "path": "channels.8.txMHz",
+          "op": "eq",
+          "value": 435.25
+        },
+        {
+          "path": "channels.9.txMHz",
+          "op": "eq",
+          "value": 435.255
+        },
+        {
+          "path": "channels.10.location",
+          "op": "eq",
+          "value": 21
+        },
+        {
+          "path": "channels.10.name",
+          "op": "eq",
+          "value": "AO91 L"
+        },
+        {
+          "path": "channels.10.txMHz",
+          "op": "eq",
+          "value": 435.26
+        }
+      ]
+    },
+    {
+      "id": "sat-chirp-3step-fleet-02",
+      "description": "3-step dual-band Doppler (+-10 kHz 70cm, +-3 kHz 2m) across SO-50, AO-91, PO-101 (141.3 Hz), and ISS with reserved slots 10-12 and Icom split-VFO advisory",
+      "fn": "generateSatelliteChannels",
+      "args": [
+        [
+          "SO-50",
+          "AO-91",
+          "PO-101",
+          "ISS"
+        ],
+        {
+          "startLocation": 1,
+          "reservedLocations": "10-12",
+          "stepMode": "3-step",
+          "maxShift70cmKhz": 10,
+          "maxShift2mKhz": 3,
+          "maxNameLength": 8,
+          "includeArmingChannel": true,
+          "format": "icom"
+        }
+      ],
+      "expected": {
+        "summary": {
+          "satelliteCount": 4,
+          "channelCount": 13,
+          "startLocation": 1,
+          "endLocation": 16,
+          "skippedReservedCount": 3
+        },
+        "advisories": [
+          {
+            "code": "SO50_ARMING_CHANNEL",
+            "severity": "info"
+          },
+          {
+            "code": "ICOM_CROSSBAND_SPLIT_VFO",
+            "severity": "warning"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "channels",
+          "op": "length",
+          "value": 13
+        },
+        {
+          "path": "channels.0.ctcssHz",
+          "op": "eq",
+          "value": 74.4
+        },
+        {
+          "path": "channels.1.rxMHz",
+          "op": "eq",
+          "value": 436.805
+        },
+        {
+          "path": "channels.1.txMHz",
+          "op": "eq",
+          "value": 145.847
+        },
+        {
+          "path": "channels.3.rxMHz",
+          "op": "eq",
+          "value": 436.785
+        },
+        {
+          "path": "channels.3.txMHz",
+          "op": "eq",
+          "value": 145.853
+        },
+        {
+          "path": "channels.4.rxMHz",
+          "op": "eq",
+          "value": 145.963
+        },
+        {
+          "path": "channels.4.txMHz",
+          "op": "eq",
+          "value": 435.24
+        },
+        {
+          "path": "channels.7.location",
+          "op": "eq",
+          "value": 8
+        },
+        {
+          "path": "channels.7.name",
+          "op": "eq",
+          "value": "PO101 A"
+        },
+        {
+          "path": "channels.7.ctcssHz",
+          "op": "eq",
+          "value": 141.3
+        },
+        {
+          "path": "channels.7.rxMHz",
+          "op": "eq",
+          "value": 145.903
+        },
+        {
+          "path": "channels.7.txMHz",
+          "op": "eq",
+          "value": 437.49
+        },
+        {
+          "path": "channels.8.location",
+          "op": "eq",
+          "value": 9
+        },
+        {
+          "path": "channels.9.location",
+          "op": "eq",
+          "value": 13
+        },
+        {
+          "path": "channels.9.name",
+          "op": "eq",
+          "value": "PO101 L"
+        },
+        {
+          "path": "channels.9.rxMHz",
+          "op": "eq",
+          "value": 145.897
+        },
+        {
+          "path": "channels.9.txMHz",
+          "op": "eq",
+          "value": 437.51
+        },
+        {
+          "path": "channels.10.location",
+          "op": "eq",
+          "value": 14
+        },
+        {
+          "path": "channels.10.name",
+          "op": "eq",
+          "value": "ISS A"
+        },
+        {
+          "path": "channels.10.ctcssHz",
+          "op": "eq",
+          "value": 67
+        },
+        {
+          "path": "channels.10.rxMHz",
+          "op": "eq",
+          "value": 437.81
+        },
+        {
+          "path": "channels.10.txMHz",
+          "op": "eq",
+          "value": 145.987
+        },
+        {
+          "path": "channels.12.location",
+          "op": "eq",
+          "value": 16
+        },
+        {
+          "path": "channels.12.rxMHz",
+          "op": "eq",
+          "value": 437.79
+        },
+        {
+          "path": "channels.12.txMHz",
+          "op": "eq",
+          "value": 145.993
+        }
+      ]
+    },
+    {
+      "id": "sat-chirp-5step-four-sats-03",
+      "description": "5-step Doppler across SO-50, AO-91, PO-101, and ISS with arming omitted, 6-char radio name limit, reserved slots 10-12, and Yaesu split advisory",
+      "fn": "generateSatelliteChannels",
+      "args": [
+        [
+          "SO-50",
+          "AO-91",
+          "PO-101",
+          "ISS"
+        ],
+        {
+          "startLocation": 1,
+          "reservedLocations": "10-12",
+          "stepMode": "5-step",
+          "maxShift70cmKhz": 10,
+          "maxShift2mKhz": 0,
+          "maxNameLength": 6,
+          "includeArmingChannel": false,
+          "format": "yaesu"
+        }
+      ],
+      "expected": {
+        "summary": {
+          "satelliteCount": 4,
+          "channelCount": 20,
+          "startLocation": 1,
+          "endLocation": 23,
+          "skippedReservedCount": 3
+        },
+        "advisories": [
+          {
+            "code": "YAESU_SPLIT_MEMORY_ADVISORY",
+            "severity": "warning"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "channels",
+          "op": "length",
+          "value": 20
+        },
+        {
+          "path": "channels.0.location",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "channels.0.name",
+          "op": "eq",
+          "value": "SO50 A"
+        },
+        {
+          "path": "channels.0.isArming",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "channels.0.ctcssHz",
+          "op": "eq",
+          "value": 67
+        },
+        {
+          "path": "channels.1.name",
+          "op": "eq",
+          "value": "SO5 AM"
+        },
+        {
+          "path": "channels.6.name",
+          "op": "eq",
+          "value": "AO9 AM"
+        },
+        {
+          "path": "channels.8.location",
+          "op": "eq",
+          "value": 9
+        },
+        {
+          "path": "channels.8.name",
+          "op": "eq",
+          "value": "AO9 ML"
+        },
+        {
+          "path": "channels.9.location",
+          "op": "eq",
+          "value": 13
+        },
+        {
+          "path": "channels.9.name",
+          "op": "eq",
+          "value": "AO91 L"
+        },
+        {
+          "path": "channels.10.location",
+          "op": "eq",
+          "value": 14
+        },
+        {
+          "path": "channels.10.name",
+          "op": "eq",
+          "value": "PO10 A"
+        },
+        {
+          "path": "channels.11.name",
+          "op": "eq",
+          "value": "PO1 AM"
+        },
+        {
+          "path": "channels.15.location",
+          "op": "eq",
+          "value": 19
+        },
+        {
+          "path": "channels.15.name",
+          "op": "eq",
+          "value": "ISS A"
+        },
+        {
+          "path": "channels.16.name",
+          "op": "eq",
+          "value": "ISS AM"
+        },
+        {
+          "path": "channels.19.location",
+          "op": "eq",
+          "value": 23
+        },
+        {
+          "path": "channels.19.name",
+          "op": "eq",
+          "value": "ISS L"
+        },
+        {
+          "path": "channels.19.rxMHz",
+          "op": "eq",
+          "value": 437.79
+        }
+      ]
+    },
+    {
+      "id": "sat-chirp-multiradio-parity-04",
+      "description": "CHIRP, Icom, Yaesu, and AnyTone CSV export parity across SO-50 arming (74.4 Hz), SO-50 pass (67.0 Hz), PO-101 (141.3 Hz), and ISS-APRS simplex (No Tone)",
+      "fn": "exportMultiRadioBundle",
+      "args": [
+        [
+          {
+            "location": 1,
+            "name": "SO50 ARM",
+            "satelliteId": "SO-50",
+            "satelliteName": "SO-50 (SaudiSat-1C)",
+            "bandMode": "V/U",
+            "mode": "FM",
+            "stepLabel": "ARM",
+            "phaseName": "Arming (2s @ 74.4 Hz)",
+            "rxMHz": 436.795,
+            "txMHz": 145.85,
+            "rxShiftKhz": 0,
+            "txShiftKhz": 0,
+            "ctcssHz": 74.4,
+            "isArming": true,
+            "isSimplex": false,
+            "lastVerified": "2026-12-20",
+            "comment": "SO-50 (SaudiSat-1C) Transmit 74.4 Hz CTCSS for 2 seconds to arm 10-minute repeater timer, then switch to 67.0 Hz for QSO. | 74.4Hz | 2m Up (67.0 Hz) / 70cm Down; requires 74.4 Hz 2s arming tone if timer is asleep."
+          },
+          {
+            "location": 3,
+            "name": "SO50 A",
+            "satelliteId": "SO-50",
+            "satelliteName": "SO-50 (SaudiSat-1C)",
+            "bandMode": "V/U",
+            "mode": "FM",
+            "stepLabel": "A",
+            "phaseName": "AOS (Approach)",
+            "rxMHz": 436.805,
+            "txMHz": 145.85,
+            "rxShiftKhz": 10,
+            "txShiftKhz": 0,
+            "ctcssHz": 67,
+            "isArming": false,
+            "isSimplex": false,
+            "lastVerified": "2026-12-20",
+            "comment": "SO-50 (SaudiSat-1C) AOS (Approach) (RX +10kHz) | 67.0Hz | 2m Up (67.0 Hz) / 70cm Down; requires 74.4 Hz 2s arming tone if timer is asleep."
+          },
+          {
+            "location": 8,
+            "name": "PO101 L",
+            "satelliteId": "PO-101",
+            "satelliteName": "PO-101 (Diwata-2)",
+            "bandMode": "U/V",
+            "mode": "FM",
+            "stepLabel": "L",
+            "phaseName": "LOS (Receding)",
+            "rxMHz": 145.9,
+            "txMHz": 437.51,
+            "rxShiftKhz": 0,
+            "txShiftKhz": 10,
+            "ctcssHz": 141.3,
+            "isArming": false,
+            "isSimplex": false,
+            "lastVerified": "2026-12-20",
+            "comment": "PO-101 (Diwata-2) LOS (Receding) (TX +10kHz) | 141.3Hz | 70cm Up (141.3 Hz) / 2m Down; check published weekly activation schedule."
+          },
+          {
+            "location": 9,
+            "name": "ISSAPRS",
+            "satelliteId": "ISS-APRS",
+            "satelliteName": "ISS APRS (145.825 MHz Packet Digipeater)",
+            "bandMode": "V/V",
+            "mode": "FM",
+            "stepLabel": "NOM",
+            "phaseName": "Nominal (Simplex — No Doppler Step)",
+            "rxMHz": 145.825,
+            "txMHz": 145.825,
+            "rxShiftKhz": 0,
+            "txShiftKhz": 0,
+            "ctcssHz": null,
+            "isArming": false,
+            "isSimplex": true,
+            "lastVerified": "2026-12-20",
+            "comment": "ISS APRS (145.825 MHz Packet Digipeater) 2m Simplex 1200 baud AX.25 APRS packet (via ARISS); Region 1/2/3. | No Tone | 2m Simplex 1200 baud AX.25 APRS packet (via ARISS); Region 1/2/3."
+          }
+        ],
+        {
+          "txPower": "High",
+          "hideWatermark": true,
+          "orgHeader": "AMSAT Test"
+        }
+      ],
+      "expected": {
+        "orgHeader": "AMSAT Test",
+        "watermarkRemoved": true,
+        "advisories": [
+          {
+            "code": "ICOM_CROSSBAND_SPLIT_VFO",
+            "severity": "warning"
+          },
+          {
+            "code": "YAESU_SPLIT_MEMORY_ADVISORY",
+            "severity": "warning"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "files",
+          "op": "length",
+          "value": 5
+        },
+        {
+          "path": "files.0.format",
+          "op": "eq",
+          "value": "chirp"
+        },
+        {
+          "path": "files.0.name",
+          "op": "eq",
+          "value": "sat-chirp-chirp-4ch.csv"
+        },
+        {
+          "path": "files.0.content",
+          "op": "includes",
+          "value": "Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,Mode,TStep,Skip,Comment,URCALL,RPT1CALL,RPT2CALL\r\n"
+        },
+        {
+          "path": "files.0.content",
+          "op": "includes",
+          "value": "1,SO50 ARM,436.795000,split,145.850000,Tone,74.4,88.5,023,NN,FM,5.00,,"
+        },
+        {
+          "path": "files.0.content",
+          "op": "includes",
+          "value": "3,SO50 A,436.805000,split,145.850000,Tone,67.0,88.5,023,NN,FM,5.00,,"
+        },
+        {
+          "path": "files.0.content",
+          "op": "includes",
+          "value": "8,PO101 L,145.900000,split,437.510000,Tone,141.3,88.5,023,NN,FM,5.00,,"
+        },
+        {
+          "path": "files.0.content",
+          "op": "includes",
+          "value": "9,ISSAPRS,145.825000,,0.000000,,88.5,88.5,023,NN,FM,5.00,,"
+        },
+        {
+          "path": "files.1.format",
+          "op": "eq",
+          "value": "icom"
+        },
+        {
+          "path": "files.1.name",
+          "op": "eq",
+          "value": "sat-chirp-icom-4ch.csv"
+        },
+        {
+          "path": "files.1.content",
+          "op": "includes",
+          "value": "CH No,Name,Frequency,Dup,Offset,TSQL,Tone,Mode,Skip,Comment\r\n"
+        },
+        {
+          "path": "files.1.content",
+          "op": "includes",
+          "value": "1,SO50 ARM,436.795000,SPLIT,-290.945000,TONE,74.4Hz,FM,OFF,"
+        },
+        {
+          "path": "files.1.content",
+          "op": "includes",
+          "value": "3,SO50 A,436.805000,SPLIT,-290.955000,TONE,67.0Hz,FM,OFF,"
+        },
+        {
+          "path": "files.1.content",
+          "op": "includes",
+          "value": "8,PO101 L,145.900000,SPLIT,+291.610000,TONE,141.3Hz,FM,OFF,"
+        },
+        {
+          "path": "files.1.content",
+          "op": "includes",
+          "value": "9,ISSAPRS,145.825000,OFF,0.000000,OFF,88.5Hz,FM,OFF,"
+        },
+        {
+          "path": "files.2.format",
+          "op": "eq",
+          "value": "yaesu"
+        },
+        {
+          "path": "files.2.name",
+          "op": "eq",
+          "value": "sat-chirp-yaesu-4ch.csv"
+        },
+        {
+          "path": "files.2.content",
+          "op": "includes",
+          "value": "Channel No,Name,Receive Frequency,Transmit Frequency,Offset Frequency,Offset Direction,Operating Mode,Tone Mode,CTCSS Frequency,Comment\r\n"
+        },
+        {
+          "path": "files.2.content",
+          "op": "includes",
+          "value": "1,SO50 ARM,436.795000,145.850000,290.945000,-/+,FM,TONE,74.4 Hz,"
+        },
+        {
+          "path": "files.2.content",
+          "op": "includes",
+          "value": "8,PO101 L,145.900000,437.510000,291.610000,-/+,FM,TONE,141.3 Hz,"
+        },
+        {
+          "path": "files.2.content",
+          "op": "includes",
+          "value": "9,ISSAPRS,145.825000,145.825000,0.000000,OFF,FM,OFF,88.5 Hz,"
+        },
+        {
+          "path": "files.3.format",
+          "op": "eq",
+          "value": "anytone"
+        },
+        {
+          "path": "files.3.name",
+          "op": "eq",
+          "value": "sat-chirp-anytone-4ch.csv"
+        },
+        {
+          "path": "files.3.content",
+          "op": "includes",
+          "value": "No.,Channel Name,Receive Frequency,Transmit Frequency,Channel Type,Transmit Power,Band Width,CTCSS/DCS Decode,CTCSS/DCS Encode,Comment\r\n"
+        },
+        {
+          "path": "files.3.content",
+          "op": "includes",
+          "value": "1,SO50 ARM,436.795000,145.850000,A-Analog,High,25K,Off,74.4,"
+        },
+        {
+          "path": "files.3.content",
+          "op": "includes",
+          "value": "8,PO101 L,145.900000,437.510000,A-Analog,High,25K,Off,141.3,"
+        },
+        {
+          "path": "files.3.content",
+          "op": "includes",
+          "value": "9,ISSAPRS,145.825000,145.825000,A-Analog,High,25K,Off,Off,"
+        },
+        {
+          "path": "files.4.name",
+          "op": "eq",
+          "value": "README-satellite-bundle.txt"
+        },
+        {
+          "path": "files.4.content",
+          "op": "includes",
+          "value": "Operator / Club: AMSAT Test"
+        }
+      ]
+    },
+    {
+      "id": "sat-chirp-simplex-collapse-05",
+      "description": "Mixed ISS (V/U 3-step), ISS-APRS (V/V zero-shift simplex collapse), and PO-101 (U/V 3-step) with comma-and-range reserved slots (2, 4-5)",
+      "fn": "generateSatelliteChannels",
+      "args": [
+        [
+          "ISS",
+          "ISS-APRS",
+          "PO-101"
+        ],
+        {
+          "startLocation": 1,
+          "reservedLocations": "2, 4-5",
+          "stepMode": "3-step",
+          "maxShift70cmKhz": 10,
+          "maxShift2mKhz": 0,
+          "maxNameLength": 8,
+          "includeArmingChannel": true,
+          "format": "anytone"
+        }
+      ],
+      "expected": {
+        "summary": {
+          "satelliteCount": 3,
+          "channelCount": 7,
+          "startLocation": 1,
+          "endLocation": 10,
+          "skippedReservedCount": 3
+        }
+      },
+      "assertions": [
+        {
+          "path": "channels",
+          "op": "length",
+          "value": 7
+        },
+        {
+          "path": "channels.0.location",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "channels.1.location",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "channels.2.location",
+          "op": "eq",
+          "value": 6
+        },
+        {
+          "path": "channels.3.location",
+          "op": "eq",
+          "value": 7
+        },
+        {
+          "path": "channels.3.name",
+          "op": "eq",
+          "value": "ISSAPRS"
+        },
+        {
+          "path": "channels.3.isSimplex",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "channels.3.ctcssHz",
+          "op": "eq",
+          "value": null
+        },
+        {
+          "path": "channels.3.rxMHz",
+          "op": "eq",
+          "value": 145.825
+        },
+        {
+          "path": "channels.3.txMHz",
+          "op": "eq",
+          "value": 145.825
+        },
+        {
+          "path": "channels.4.location",
+          "op": "eq",
+          "value": 8
+        },
+        {
+          "path": "channels.4.ctcssHz",
+          "op": "eq",
+          "value": 141.3
+        },
+        {
+          "path": "channels.6.location",
+          "op": "eq",
+          "value": 10
+        },
+        {
+          "path": "channels.6.txMHz",
+          "op": "eq",
+          "value": 437.51
+        }
+      ]
+    },
+    {
+      "id": "sat-chirp-rtsystems-06",
+      "description": "RT Systems CSV export profile with Split direction, TX CTCSS Tone Only mode, and 5kHz step",
+      "fn": "exportChannelsCsv",
+      "args": [
+        [
+          {
+            "location": 1,
+            "name": "SO50 ARM",
+            "satelliteId": "SO-50",
+            "satelliteName": "SO-50 (SaudiSat-1C)",
+            "bandMode": "V/U",
+            "mode": "FM",
+            "stepLabel": "ARM",
+            "phaseName": "Arming (2s @ 74.4 Hz)",
+            "rxMHz": 436.795,
+            "txMHz": 145.85,
+            "rxShiftKhz": 0,
+            "txShiftKhz": 0,
+            "ctcssHz": 74.4,
+            "isArming": true,
+            "isSimplex": false,
+            "comment": "SO-50 Arming | 74.4Hz"
+          },
+          {
+            "location": 2,
+            "name": "SO50 A",
+            "satelliteId": "SO-50",
+            "satelliteName": "SO-50 (SaudiSat-1C)",
+            "bandMode": "V/U",
+            "mode": "FM",
+            "stepLabel": "A",
+            "phaseName": "AOS (Approach)",
+            "rxMHz": 436.805,
+            "txMHz": 145.85,
+            "rxShiftKhz": 10,
+            "txShiftKhz": 0,
+            "ctcssHz": 67,
+            "isArming": false,
+            "isSimplex": false,
+            "comment": "SO-50 AOS | 67.0Hz"
+          }
+        ],
+        "rtsystems",
+        {
+          "hideWatermark": true
+        }
+      ],
+      "expected": {
+        "filename": "sat-chirp-rtsystems-2ch.csv"
+      },
+      "assertions": [
+        {
+          "path": "rows",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "csv",
+          "op": "includes",
+          "value": "Channel Number,Receive Frequency,Transmit Frequency,Offset Frequency,Offset Direction,Operating Mode,Name,Tone Mode,CTCSS,Step,Comment"
+        },
+        {
+          "path": "csv",
+          "op": "includes",
+          "value": "1,436.795000,145.850000,290.945000,Split,FM,SO50 ARM,Tone,74.4 Hz,5kHz,"
+        },
+        {
+          "path": "csv",
+          "op": "includes",
+          "value": "2,436.805000,145.850000,290.955000,Split,FM,SO50 A,Tone,67.0 Hz,5kHz,"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,563 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "storypole",
+  "toolId": "2-01",
+  "slug": "storypole",
+  "name": "Siding Story-Pole & Window Alignment Calculator",
+  "entrypoint": "solveStoryPole",
+  "methodology": "All elevations, openings, board widths, overlaps, and exposures are quantized to exact integer ticks—1/32 in (stepTicks = 2 for 1/16 in mode, stepTicks = 1 for 1/32 in mode) or 0.5 mm (stepTicks = 1 for metric_mm mode)—eliminating IEEE-754 floating-point drift across multi-course cumulative layouts. Effective maximum exposure is clamped to min(maxExposure, boardWidth - minOverlap). Candidates are enumerated across every valid step tick in [minExposure, effectiveMaxExposure] plus rounded exact wall-span divisors roundToStepTicks(spanTicks / n, stepTicks). Each candidate is scored by summing top-course and opening sill/header sliver penalties (1000 + 100 * (thresholdTicks - dTicks) when 0 < dTicks < thresholdTicks), flush/near-flush alignment bonuses (-30 for dTicks == 0, -10 for dTicks <= 1/8 in or 3 mm), top-fit bonus/residual, and midpoint preference, then sorted deterministically by score, sliverCount, flushCount, midpoint distance, and exposureTicks.",
+  "limitations": "Assumes a level starter-strip baseline along a single rectangular wall elevation with uniform plank height and constant exposure. Does not model trim/drip-cap flashing clearances, J-channel deductions, sloped gable/rake cuts, wall framing irregularities, or manufacturer-specific climate-zone (e.g., HZ5 vs. HZ10) headlap overrides beyond user-supplied minOverlap.",
+  "disclaimer": "Layout aid only. Confirm starter strip is level around full perimeter and verify manufacturer minimum overlap, fastener clearance, and flashing specs before cutting.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "James Hardie HardiePlank Lap Siding Specs",
+      "url": "https://www.jameshardie.com/products/hardieplank-lap-siding"
+    },
+    {
+      "label": "LP SmartSide Lap Siding Specs",
+      "url": "https://lpcorp.com/products/siding-trim/lp-smartside-trim-siding"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "storypole-edge-01",
+      "label": "Hardie 8-1/4\" · 108\" Wall w/ Window (36\"–80\") & Door (0\"–82\")",
+      "notes": "Canonical baseline parity vector matching BENCHMARK_SELF_CHECK_VECTOR in public/tools/storypole/app.js (imperial_16, 1/16\" steps, 2/32\" ticks).",
+      "fn": "solveStoryPole",
+      "input": {
+        "unitMode": "imperial_16",
+        "preset": "hardie_8_25",
+        "wallStart": "0\"",
+        "wallTop": "108\"",
+        "boardWidth": "8-1/4\"",
+        "minOverlap": "1-1/4\"",
+        "minExposure": "5\"",
+        "maxExposure": "7\"",
+        "sliverThreshold": "1-1/4\"",
+        "openings": [
+          {
+            "label": "Window 1",
+            "sillHeight": "36\"",
+            "headerHeight": "80\""
+          },
+          {
+            "label": "Entry Door",
+            "sillHeight": "0\"",
+            "headerHeight": "82\""
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "unitMode": "imperial_16",
+        "stepTicks": 2,
+        "spanTicks": 3456,
+        "sliverThresholdTicks": 40,
+        "selectedPlan": {
+          "exposureTicks": 192,
+          "exposureFormatted": "6\"",
+          "courseCount": 18,
+          "topCutTicks": 192,
+          "topStatus": "FULL",
+          "sliverCount": 0,
+          "flushCount": 2,
+          "openings": [
+            {
+              "label": "Window 1",
+              "sillCourse": 7,
+              "headerCourse": 14,
+              "belowSillTicks": 0,
+              "aboveHeaderTicks": 128,
+              "sillStatus": "FLUSH",
+              "headerStatus": "CLEAN"
+            },
+            {
+              "label": "Entry Door",
+              "sillCourse": 1,
+              "headerCourse": 14,
+              "belowSillTicks": 0,
+              "aboveHeaderTicks": 64,
+              "sillStatus": "FLUSH",
+              "headerStatus": "CLEAN"
+            }
+          ],
+          "diagnostics": {
+            "auraStatus": "ok",
+            "hasSliver": false,
+            "actualOverlapTicks": 72,
+            "overlapMarginTicks": 32,
+            "minClearanceTicks": 64
+          }
+        }
+      },
+      "assertions": [
+        {
+          "path": "selectedPlan.courses",
+          "op": "length",
+          "value": 18
+        },
+        {
+          "path": "selectedPlan.diagnostics.minClearanceTicks",
+          "op": "gte",
+          "value": 40
+        },
+        {
+          "path": "topPlans",
+          "op": "length",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "storypole-edge-02",
+      "label": "1/32\" Imperial Integer-Tick Precision · Odd-32nd Wall (106-9/32\") & Exact 1-1/4\" Boundary",
+      "notes": "Tests imperial_32 mode (stepTicks = 1 = 1/32\"). A 3401-tick (106-9/32\") wall divides cleanly into 19 courses at an odd-32nd exposure of 5-19/32\" (179 ticks), avoiding the 1-3/32\" (35-tick) sliver that 5-5/8\" (180 ticks) would create at Casement Left sill while landing exactly on the 40-tick (1-1/4\") sliver threshold.",
+      "fn": "solveStoryPole",
+      "input": {
+        "unitMode": "imperial_32",
+        "preset": "hardie_8_25",
+        "wallStart": "0\"",
+        "wallTop": "106-9/32\"",
+        "boardWidth": "8-1/4\"",
+        "minOverlap": "1-1/4\"",
+        "minExposure": "5\"",
+        "maxExposure": "6-1/2\"",
+        "sliverThreshold": "1-1/4\"",
+        "openings": [
+          {
+            "label": "Casement Left",
+            "sillHeight": "29-7/32\"",
+            "headerHeight": "76-15/16\""
+          },
+          {
+            "label": "Picture Center",
+            "sillHeight": "44-3/4\"",
+            "headerHeight": "82-1/2\""
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "unitMode": "imperial_32",
+        "stepTicks": 1,
+        "spanTicks": 3401,
+        "sliverThresholdTicks": 40,
+        "selectedPlan": {
+          "exposureTicks": 179,
+          "exposureFormatted": "5-19/32\"",
+          "courseCount": 19,
+          "topCutTicks": 179,
+          "topStatus": "FULL",
+          "sliverCount": 0,
+          "flushCount": 1,
+          "openings": [
+            {
+              "label": "Casement Left",
+              "belowSillTicks": 40,
+              "belowSillFormatted": "1-1/4\"",
+              "sillStatus": "CLEAN",
+              "aboveHeaderTicks": 44,
+              "aboveHeaderFormatted": "1-3/8\"",
+              "headerStatus": "CLEAN"
+            },
+            {
+              "label": "Picture Center",
+              "belowSillTicks": 0,
+              "belowSillFormatted": "0\"",
+              "sillStatus": "FLUSH",
+              "aboveHeaderTicks": 45,
+              "aboveHeaderFormatted": "1-13/32\"",
+              "headerStatus": "CLEAN"
+            }
+          ],
+          "diagnostics": {
+            "auraStatus": "warn",
+            "hasSliver": false,
+            "hasTightClearance": true,
+            "minClearanceTicks": 40
+          }
+        }
+      },
+      "assertions": [
+        {
+          "path": "selectedPlan.courses",
+          "op": "length",
+          "value": 19
+        },
+        {
+          "path": "selectedPlan.openings.0.belowSillTicks",
+          "op": "gte",
+          "value": 40
+        },
+        {
+          "path": "selectedPlan.openings.0.aboveHeaderTicks",
+          "op": "gte",
+          "value": 40
+        },
+        {
+          "path": "selectedPlan.openings.1.aboveHeaderTicks",
+          "op": "gte",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "id": "storypole-edge-03",
+      "label": "0.5 mm Metric Integer-Tick Exposure · 2745 mm Wall w/ 32.5 mm Tight Sill/Header",
+      "notes": "Tests metric_mm mode (stepTicks = 1 = 0.5 mm). A 2745 mm (5490-tick) span divides into 18 full courses at 152.5 mm (305 ticks), keeping Window West sill FLUSH and Window East sill and header at 32.5 mm (65 ticks, 0.5 mm above the 32 mm / 64-tick sliver threshold).",
+      "fn": "solveStoryPole",
+      "input": {
+        "unitMode": "metric_mm",
+        "preset": "metric_210",
+        "wallStart": "0 mm",
+        "wallTop": "2745 mm",
+        "boardWidth": "210 mm",
+        "minOverlap": "32 mm",
+        "minExposure": "125 mm",
+        "maxExposure": "178 mm",
+        "sliverThreshold": "32 mm",
+        "openings": [
+          {
+            "label": "Window West",
+            "sillHeight": "915 mm",
+            "headerHeight": "2095.5 mm"
+          },
+          {
+            "label": "Window East",
+            "sillHeight": "1100 mm",
+            "headerHeight": "1950 mm"
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "unitMode": "metric_mm",
+        "stepTicks": 1,
+        "spanTicks": 5490,
+        "sliverThresholdTicks": 64,
+        "selectedPlan": {
+          "exposureTicks": 305,
+          "exposureFormatted": "152.5 mm",
+          "courseCount": 18,
+          "topCutTicks": 305,
+          "topStatus": "FULL",
+          "sliverCount": 0,
+          "flushCount": 1,
+          "openings": [
+            {
+              "label": "Window West",
+              "belowSillTicks": 0,
+              "belowSillFormatted": "0 mm",
+              "sillStatus": "FLUSH",
+              "aboveHeaderTicks": 79,
+              "aboveHeaderFormatted": "39.5 mm",
+              "headerStatus": "CLEAN"
+            },
+            {
+              "label": "Window East",
+              "belowSillTicks": 65,
+              "belowSillFormatted": "32.5 mm",
+              "sillStatus": "CLEAN",
+              "aboveHeaderTicks": 65,
+              "aboveHeaderFormatted": "32.5 mm",
+              "headerStatus": "CLEAN"
+            }
+          ],
+          "diagnostics": {
+            "auraStatus": "warn",
+            "hasSliver": false,
+            "hasTightClearance": true,
+            "minClearanceTicks": 65
+          }
+        }
+      },
+      "assertions": [
+        {
+          "path": "selectedPlan.courses",
+          "op": "length",
+          "value": 18
+        },
+        {
+          "path": "selectedPlan.diagnostics.minClearanceTicks",
+          "op": "gte",
+          "value": 64
+        },
+        {
+          "path": "selectedPlan.diagnostics.actualOverlapTicks",
+          "op": "gte",
+          "value": 64
+        }
+      ]
+    },
+    {
+      "id": "storypole-edge-04",
+      "label": "Multi-Window Sliver Avoidance (>= 1-1/4\") w/ Non-Zero Starter Offset (1-1/2\")",
+      "notes": "Three staggered openings above a 1-1/2\" (48-tick) starter baseline leave only 3 of 25 exposures sliver-free. A naive 6\" exposure hits two flush sills but causes two 1/2\" (16-tick) header slivers; the solver rejects it and selects 5-1/2\" (176 ticks) with zero slivers and >= 2-1/2\" clearance everywhere.",
+      "fn": "solveStoryPole",
+      "input": {
+        "unitMode": "imperial_16",
+        "preset": "hardie_7_25",
+        "wallStart": "1-1/2\"",
+        "wallTop": "105-1/2\"",
+        "boardWidth": "7-1/4\"",
+        "minOverlap": "1-1/4\"",
+        "minExposure": "4-1/2\"",
+        "maxExposure": "6\"",
+        "sliverThreshold": "1-1/4\"",
+        "openings": [
+          {
+            "label": "Bay Left",
+            "sillHeight": "31-1/2\"",
+            "headerHeight": "79\""
+          },
+          {
+            "label": "Bay Center",
+            "sillHeight": "37\"",
+            "headerHeight": "85\""
+          },
+          {
+            "label": "Kitchen",
+            "sillHeight": "43-1/2\"",
+            "headerHeight": "80-1/2\""
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "unitMode": "imperial_16",
+        "stepTicks": 2,
+        "wallStartTicks": 48,
+        "wallTopTicks": 3376,
+        "spanTicks": 3328,
+        "selectedPlan": {
+          "exposureTicks": 176,
+          "exposureFormatted": "5-1/2\"",
+          "courseCount": 19,
+          "topCutTicks": 160,
+          "topStatus": "CLEAN",
+          "sliverCount": 0,
+          "flushCount": 0,
+          "diagnostics": {
+            "auraStatus": "ok",
+            "hasSliver": false,
+            "hasTightClearance": false,
+            "minClearanceTicks": 80,
+            "minClearanceFormatted": "2-1/2\""
+          }
+        }
+      },
+      "assertions": [
+        {
+          "path": "selectedPlan.courses",
+          "op": "length",
+          "value": 19
+        },
+        {
+          "path": "selectedPlan.courses.0.bottomTicks",
+          "op": "eq",
+          "value": 48
+        },
+        {
+          "path": "selectedPlan.diagnostics.minClearanceTicks",
+          "op": "gte",
+          "value": 40
+        },
+        {
+          "path": "selectedPlan.openings.0.belowSillTicks",
+          "op": "gte",
+          "value": 40
+        },
+        {
+          "path": "selectedPlan.openings.0.aboveHeaderTicks",
+          "op": "gte",
+          "value": 40
+        },
+        {
+          "path": "selectedPlan.openings.1.belowSillTicks",
+          "op": "gte",
+          "value": 40
+        },
+        {
+          "path": "selectedPlan.openings.1.aboveHeaderTicks",
+          "op": "gte",
+          "value": 40
+        },
+        {
+          "path": "selectedPlan.openings.2.belowSillTicks",
+          "op": "gte",
+          "value": 40
+        },
+        {
+          "path": "selectedPlan.openings.2.aboveHeaderTicks",
+          "op": "gte",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "id": "storypole-edge-05",
+      "label": "Overlap-Clamped Max Exposure & Tight Sill/Header Boundary (5-3/4\" Ceiling)",
+      "notes": "Tests effectiveMaxExp clamping when requested maxExposure (7\") exceeds boardWidth (7-1/4\") minus minOverlap (1-1/2\") = 5-3/4\" (184 ticks). Selected plan lands on the clamped 5-3/4\" ceiling with 17 FULL courses, 0\" overlap margin, 2 FLUSH edges, and exact 1-1/4\" (40-tick) clearances at Tight Sill.",
+      "fn": "solveStoryPole",
+      "input": {
+        "unitMode": "imperial_16",
+        "preset": "hardie_7_25",
+        "wallStart": "0\"",
+        "wallTop": "97-3/4\"",
+        "boardWidth": "7-1/4\"",
+        "minOverlap": "1-1/2\"",
+        "minExposure": "4-1/2\"",
+        "maxExposure": "7\"",
+        "sliverThreshold": "1-1/4\"",
+        "openings": [
+          {
+            "label": "Tight Sill",
+            "sillHeight": "35-3/4\"",
+            "headerHeight": "79-1/4\""
+          },
+          {
+            "label": "Tight Header",
+            "sillHeight": "46\"",
+            "headerHeight": "86-1/4\""
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "unitMode": "imperial_16",
+        "stepTicks": 2,
+        "maxExpTicks": 184,
+        "maxExpFormatted": "5-3/4\"",
+        "selectedPlan": {
+          "exposureTicks": 184,
+          "exposureFormatted": "5-3/4\"",
+          "courseCount": 17,
+          "topCutTicks": 184,
+          "topStatus": "FULL",
+          "sliverCount": 0,
+          "flushCount": 2,
+          "openings": [
+            {
+              "label": "Tight Sill",
+              "belowSillTicks": 40,
+              "aboveHeaderTicks": 40,
+              "sillStatus": "CLEAN",
+              "headerStatus": "CLEAN"
+            },
+            {
+              "label": "Tight Header",
+              "belowSillTicks": 0,
+              "aboveHeaderTicks": 0,
+              "sillStatus": "FLUSH",
+              "headerStatus": "FLUSH"
+            }
+          ],
+          "diagnostics": {
+            "auraStatus": "warn",
+            "hasSliver": false,
+            "hasTightClearance": true,
+            "isNearMinOverlap": true,
+            "actualOverlapTicks": 48,
+            "overlapMarginTicks": 0,
+            "minClearanceTicks": 40
+          }
+        }
+      },
+      "assertions": [
+        {
+          "path": "selectedPlan.courses",
+          "op": "length",
+          "value": 17
+        },
+        {
+          "path": "selectedPlan.exposureTicks",
+          "op": "lte",
+          "value": 184
+        },
+        {
+          "path": "selectedPlan.diagnostics.overlapMarginTicks",
+          "op": "gte",
+          "value": 0
+        },
+        {
+          "path": "selectedPlan.diagnostics.minClearanceTicks",
+          "op": "gte",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "id": "storypole-lp-laser-rolling-06",
+      "label": "LP SmartSide 8\" (1\" Min Overlap) + Laser-Level Benchmark (48\") + Rolling Reveal Spread",
+      "notes": "Verifies LP SmartSide 8\" preset (1\" min overlap, 7\" max exposure), Laser-Level Benchmark tape-up/tape-down offsets from a 48\" datum, and Rolling Reveal Spread adjustment (+1/8\" per course over 16 courses to hit 98\" soffit flush).",
+      "fn": "solveStoryPole",
+      "input": {
+        "unitMode": "imperial_16",
+        "preset": "lp_smartside_8",
+        "wallStart": "0\"",
+        "wallTop": "98\"",
+        "laserDatum": "48\"",
+        "sliverThreshold": "1-1/4\"",
+        "openings": [
+          {
+            "label": "Bath Window",
+            "sillHeight": "36\"",
+            "headerHeight": "78\""
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "presetId": "lp_smartside_8",
+        "minOverlapFormatted": "1\"",
+        "maxExpFormatted": "7\"",
+        "laserBenchmark": {
+          "laserDatumFormatted": "48\""
+        },
+        "selectedPlan": {
+          "exposureTicks": 192,
+          "exposureFormatted": "6\"",
+          "courseCount": 17,
+          "topCutTicks": 64,
+          "topStatus": "CLEAN",
+          "sliverCount": 0,
+          "flushCount": 2
+        }
+      },
+      "assertions": [
+        {
+          "path": "laserBenchmark.rows.0.direction",
+          "op": "eq",
+          "value": "BELOW"
+        },
+        {
+          "path": "laserBenchmark.rows.0.laserReadout",
+          "op": "eq",
+          "value": "-48\" (BELOW)"
+        },
+        {
+          "path": "laserBenchmark.rows.8.direction",
+          "op": "eq",
+          "value": "ON LASER"
+        },
+        {
+          "path": "selectedPlan.rollingSpread",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "selectedPlan.rollingSpread.0.rolledExposureFormatted",
+          "op": "eq",
+          "value": "6-1/8\""
+        },
+        {
+          "path": "selectedPlan.rollingSpread.0.perCourseDeltaFormatted",
+          "op": "eq",
+          "value": "+1/8\""
+        }
+      ]
+    }
+  ]
+}

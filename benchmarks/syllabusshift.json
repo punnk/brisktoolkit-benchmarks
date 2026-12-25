@@ -1,0 +1,821 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "syllabusshift",
+  "toolId": "2-07",
+  "slug": "syllabusshift",
+  "name": "Syllabus Schedule Shifter & MWF-TTh Snow-Day Repacker",
+  "entrypoint": "shiftSyllabusSchedule",
+  "methodology": "Executes pure UTC calendar date arithmetic without LLMs or local timezone drift. Maps MWF, TuTh/TR, and custom weekday sequences onto valid instructional dates while skipping campus holidays, applying Legislative Day weekday swaps, keeping Exam_Locked rows pinned, and consuming Flex buffer slots under snow-day repack rules.",
+  "limitations": "Deterministic rule engine only; assumes regular weekly meeting cadences and user-supplied holiday/Legislative Day overrides rather than scraping private university registrar portals.",
+  "disclaimer": "100% deterministic rule-based scheduler (no AI). Verify university final-exam registrar dates before publishing.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "IETF RFC 5545 iCalendar Specification",
+      "url": "https://datatracker.ietf.org/doc/html/rfc5545"
+    },
+    {
+      "label": "US OPM Federal Holidays",
+      "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "syllabusshift-edge-01",
+      "description": "MWF Fall to TTh Spring week-bucket repack with snow day, legislative Monday-follows-Tuesday swap, and pinned Exam_Locked.",
+      "fn": "shiftSyllabusSchedule",
+      "args": [
+        [
+          {
+            "date": "2026-08-24",
+            "topic": "Course Intro",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-08-26",
+            "topic": "Formal Logic",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-08-28",
+            "topic": "Set Theory",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-08-31",
+            "topic": "Proof Techniques",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-09-02",
+            "topic": "Buffer Day",
+            "rowType": "Flex"
+          },
+          {
+            "date": "2026-09-04",
+            "topic": "Exam Review",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-09-09",
+            "topic": "Midterm Exam 1",
+            "rowType": "Exam_Locked",
+            "targetLockedDate": "2027-02-04"
+          },
+          {
+            "date": "2026-09-11",
+            "topic": "Graph Theory",
+            "rowType": "Class"
+          }
+        ],
+        {
+          "courseTitle": "CS 201 Self-Check",
+          "sourceDays": "MWF",
+          "targetStartDate": "2027-01-19",
+          "targetEndDate": "2027-02-11",
+          "targetDays": "TTh",
+          "repackMode": "week-bucket",
+          "holidayPreset": "NONE",
+          "snowDays": [
+            {
+              "date": "2027-01-21",
+              "label": "Ice Storm"
+            }
+          ],
+          "snowPolicy": "consume_flex_first",
+          "legislativeDays": [
+            {
+              "date": "2027-02-08",
+              "actsAsWeekday": "Tue",
+              "label": "Mon follows Tue"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "repackModeUsed": "week-bucket",
+        "warnings": [],
+        "snowDaysApplied": [
+          {
+            "date": "2027-01-21",
+            "weekday": "Thu",
+            "label": "Ice Storm"
+          }
+        ],
+        "legislativeDaysApplied": [
+          {
+            "date": "2027-02-08",
+            "actualWeekday": "Mon",
+            "actsAsWeekday": "Tue",
+            "label": "Mon follows Tue"
+          }
+        ],
+        "stats": {
+          "totalInputRows": 8,
+          "totalTargetSlots": 8,
+          "scheduledCount": 8,
+          "lockedExamsCount": 1,
+          "mergedCount": 1,
+          "overflowCount": 0
+        },
+        "schedule": [
+          {
+            "date": "2027-01-19",
+            "weekday": "Tue",
+            "rowType": "Class",
+            "topic": "Course Intro"
+          },
+          {
+            "date": "2027-01-26",
+            "weekday": "Tue",
+            "rowType": "Class",
+            "topic": "Formal Logic + Set Theory",
+            "merged": true
+          },
+          {
+            "date": "2027-01-28",
+            "weekday": "Thu",
+            "rowType": "Class",
+            "topic": "Proof Techniques"
+          },
+          {
+            "date": "2027-02-02",
+            "weekday": "Tue",
+            "rowType": "Class",
+            "topic": "Exam Review"
+          },
+          {
+            "date": "2027-02-04",
+            "weekday": "Thu",
+            "rowType": "Exam_Locked",
+            "topic": "Midterm Exam 1",
+            "isLocked": true
+          },
+          {
+            "date": "2027-02-08",
+            "weekday": "Mon",
+            "effectiveWeekday": "Tue",
+            "rowType": "Class",
+            "topic": "Graph Theory",
+            "isLegislativeDay": true
+          },
+          {
+            "date": "2027-02-09",
+            "weekday": "Tue",
+            "rowType": "Class",
+            "isContinuation": true
+          },
+          {
+            "date": "2027-02-11",
+            "weekday": "Thu",
+            "rowType": "Class",
+            "isContinuation": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "syllabusshift-utc-term-shift-02",
+      "description": "UTC epoch-day term shift across leap day 2028-02-29 and DST boundary 2028-03-12 with US_FEDERAL holiday skip and Break filtering.",
+      "fn": "shiftSyllabusSchedule",
+      "args": [
+        [
+          {
+            "date": "2027-09-01",
+            "topic": "Vector Spaces",
+            "rowType": "Class"
+          },
+          {
+            "date": "2027-09-03",
+            "topic": "Linear Maps",
+            "rowType": "Class"
+          },
+          {
+            "date": "2027-09-06",
+            "topic": "Labor Day Break",
+            "rowType": "Break"
+          },
+          {
+            "date": "2027-09-08",
+            "topic": "Eigenvalues",
+            "rowType": "Class"
+          },
+          {
+            "date": "2027-09-10",
+            "topic": "Orthogonality",
+            "rowType": "Class"
+          },
+          {
+            "date": "2027-09-13",
+            "topic": "Midterm Exam",
+            "rowType": "Exam_Locked"
+          },
+          {
+            "date": "2027-09-15",
+            "topic": "SVD & PCA",
+            "rowType": "Class"
+          }
+        ],
+        {
+          "courseTitle": "MATH 310 UTC Leap+DST Shift",
+          "sourceDays": "MWF",
+          "targetStartDate": "2028-02-21",
+          "targetEndDate": "2028-03-15",
+          "targetDays": "MWF",
+          "repackMode": "1-to-1",
+          "holidayPreset": "US_FEDERAL"
+        }
+      ],
+      "expected": {
+        "repackModeUsed": "1-to-1",
+        "warnings": [],
+        "holidaysApplied": [
+          {
+            "date": "2028-02-21",
+            "weekday": "Mon",
+            "label": "Presidents' Day"
+          }
+        ],
+        "stats": {
+          "totalInputRows": 7,
+          "totalTargetSlots": 10,
+          "scheduledCount": 6,
+          "lockedExamsCount": 1,
+          "mergedCount": 0,
+          "overflowCount": 0
+        }
+      },
+      "assertions": [
+        {
+          "path": "schedule.0.date",
+          "op": "eq",
+          "value": "2028-02-23"
+        },
+        {
+          "path": "schedule.2.date",
+          "op": "eq",
+          "value": "2028-02-28"
+        },
+        {
+          "path": "schedule.3.date",
+          "op": "eq",
+          "value": "2028-03-01"
+        },
+        {
+          "path": "schedule.3.weekday",
+          "op": "eq",
+          "value": "Wed"
+        },
+        {
+          "path": "schedule.8.date",
+          "op": "eq",
+          "value": "2028-03-13"
+        },
+        {
+          "path": "schedule.8.rowType",
+          "op": "eq",
+          "value": "Exam_Locked"
+        },
+        {
+          "path": "schedule.9.date",
+          "op": "eq",
+          "value": "2028-03-15"
+        },
+        {
+          "path": "schedule.9.topic",
+          "op": "eq",
+          "value": "SVD & PCA"
+        }
+      ]
+    },
+    {
+      "id": "syllabusshift-tth-to-mwf-repack-03",
+      "description": "TTh to MWF week-bucket cadence expansion splitting semicolon-delimited topics/readings/assignments while preserving Exam_Locked boundary.",
+      "fn": "shiftSyllabusSchedule",
+      "args": [
+        [
+          {
+            "date": "2026-01-13",
+            "topic": "Orientation",
+            "readings": "Ch. 1",
+            "assignments": "Diagnostic",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-01-15",
+            "topic": "Qualitative Design",
+            "readings": "Ch. 2",
+            "assignments": "Proposal Draft",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-01-20",
+            "topic": "Quantitative Sampling; Survey Design",
+            "readings": "Ch. 3.1; Ch. 3.2",
+            "assignments": "HW 1; Quiz 1",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-01-22",
+            "topic": "Flex Studio",
+            "rowType": "Flex"
+          },
+          {
+            "date": "2026-01-27",
+            "topic": "Midterm Exam",
+            "rowType": "Exam_Locked",
+            "targetLockedDate": "2027-02-03"
+          },
+          {
+            "date": "2026-01-29",
+            "topic": "Regression; Inference",
+            "readings": "Ch. 4.1; Ch. 4.2",
+            "assignments": "Lab 1 Due; Code Check",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-02-03",
+            "topic": "Ethics Review",
+            "readings": "Ch. 5",
+            "rowType": "Class"
+          }
+        ],
+        {
+          "courseTitle": "STAT 210 TTh to MWF Repack",
+          "sourceDays": "TTh",
+          "targetStartDate": "2027-01-18",
+          "targetEndDate": "2027-02-12",
+          "targetDays": "MWF",
+          "repackMode": "week-bucket",
+          "holidayPreset": "US_ACADEMIC"
+        }
+      ],
+      "expected": {
+        "repackModeUsed": "week-bucket",
+        "warnings": [],
+        "holidaysApplied": [
+          {
+            "date": "2027-01-18",
+            "weekday": "Mon",
+            "label": "MLK Jr. Day"
+          }
+        ],
+        "stats": {
+          "totalInputRows": 7,
+          "totalTargetSlots": 11,
+          "scheduledCount": 10,
+          "lockedExamsCount": 1,
+          "overflowCount": 0
+        }
+      },
+      "assertions": [
+        {
+          "path": "schedule.2.date",
+          "op": "eq",
+          "value": "2027-01-25"
+        },
+        {
+          "path": "schedule.2.topic",
+          "op": "eq",
+          "value": "Quantitative Sampling"
+        },
+        {
+          "path": "schedule.2.readings",
+          "op": "eq",
+          "value": "Ch. 3.1"
+        },
+        {
+          "path": "schedule.2.assignments",
+          "op": "eq",
+          "value": "HW 1"
+        },
+        {
+          "path": "schedule.2.splitFromMerged",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "schedule.3.date",
+          "op": "eq",
+          "value": "2027-01-27"
+        },
+        {
+          "path": "schedule.3.topic",
+          "op": "eq",
+          "value": "Survey Design"
+        },
+        {
+          "path": "schedule.3.splitFromMerged",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "schedule.6.date",
+          "op": "eq",
+          "value": "2027-02-03"
+        },
+        {
+          "path": "schedule.6.rowType",
+          "op": "eq",
+          "value": "Exam_Locked"
+        },
+        {
+          "path": "schedule.9.isContinuation",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "syllabusshift-legislative-day-04",
+      "description": "Legislative Day substitution adding Mondays acting as Tuesday and skipping a Tuesday acting as Monday on a TTh schedule, with Exam_Locked pinned on a legislative Monday.",
+      "fn": "shiftSyllabusSchedule",
+      "args": [
+        [
+          {
+            "date": "2026-02-10",
+            "topic": "Ethics Foundations",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-02-12",
+            "topic": "Utilitarianism",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-02-17",
+            "topic": "Deontology",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-02-19",
+            "topic": "Virtue Ethics (Exam)",
+            "rowType": "Exam_Locked",
+            "targetLockedDate": "2027-02-22"
+          },
+          {
+            "date": "2026-02-24",
+            "topic": "Justice & Fairness",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-02-26",
+            "topic": "Applied Case Seminar",
+            "rowType": "Class"
+          }
+        ],
+        {
+          "courseTitle": "PHIL 105 Legislative Swap",
+          "sourceDays": "TTh",
+          "targetStartDate": "2027-02-09",
+          "targetEndDate": "2027-02-25",
+          "targetDays": "TTh",
+          "repackMode": "1-to-1",
+          "holidayPreset": "NONE",
+          "holidays": [
+            {
+              "date": "2027-02-11",
+              "label": "Founders Day"
+            }
+          ],
+          "legislativeDays": [
+            {
+              "date": "2027-02-15",
+              "actsAsWeekday": "Tue",
+              "label": "Mon follows Tue schedule"
+            },
+            {
+              "date": "2027-02-16",
+              "actsAsWeekday": "Mon",
+              "label": "Tue follows Mon schedule"
+            },
+            {
+              "date": "2027-02-22",
+              "actsAsWeekday": "Tue",
+              "label": "Mon follows Tue schedule"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "repackModeUsed": "1-to-1",
+        "warnings": [],
+        "holidaysApplied": [
+          {
+            "date": "2027-02-11",
+            "weekday": "Thu",
+            "label": "Founders Day"
+          }
+        ],
+        "legislativeDaysApplied": [
+          {
+            "date": "2027-02-15",
+            "actualWeekday": "Mon",
+            "actsAsWeekday": "Tue",
+            "label": "Mon follows Tue schedule"
+          },
+          {
+            "date": "2027-02-22",
+            "actualWeekday": "Mon",
+            "actsAsWeekday": "Tue",
+            "label": "Mon follows Tue schedule"
+          }
+        ],
+        "stats": {
+          "totalInputRows": 6,
+          "totalTargetSlots": 6,
+          "scheduledCount": 6,
+          "lockedExamsCount": 1,
+          "overflowCount": 0
+        },
+        "schedule": [
+          {
+            "date": "2027-02-09",
+            "weekday": "Tue",
+            "effectiveWeekday": "Tue",
+            "isLegislativeDay": false,
+            "topic": "Ethics Foundations"
+          },
+          {
+            "date": "2027-02-15",
+            "weekday": "Mon",
+            "effectiveWeekday": "Tue",
+            "isLegislativeDay": true,
+            "topic": "Utilitarianism"
+          },
+          {
+            "date": "2027-02-18",
+            "weekday": "Thu",
+            "effectiveWeekday": "Thu",
+            "isLegislativeDay": false,
+            "topic": "Deontology"
+          },
+          {
+            "date": "2027-02-22",
+            "weekday": "Mon",
+            "effectiveWeekday": "Tue",
+            "isLegislativeDay": true,
+            "rowType": "Exam_Locked",
+            "topic": "Virtue Ethics (Exam)",
+            "isLocked": true
+          },
+          {
+            "date": "2027-02-23",
+            "weekday": "Tue",
+            "effectiveWeekday": "Tue",
+            "isLegislativeDay": false,
+            "topic": "Justice & Fairness"
+          },
+          {
+            "date": "2027-02-25",
+            "weekday": "Thu",
+            "effectiveWeekday": "Thu",
+            "isLegislativeDay": false,
+            "topic": "Applied Case Seminar"
+          }
+        ]
+      }
+    },
+    {
+      "id": "syllabusshift-snow-exam-locked-05",
+      "description": "Multi-segment snow-day repack consuming Flex buffers before each Exam_Locked while keeping both pinned exam dates exact.",
+      "fn": "shiftSyllabusSchedule",
+      "args": [
+        [
+          {
+            "date": "2026-09-02",
+            "topic": "Algorithms Intro",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-09-04",
+            "topic": "Asymptotic Analysis",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-09-07",
+            "topic": "Divide & Conquer",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-09-09",
+            "topic": "Pre-Exam Buffer",
+            "rowType": "Flex"
+          },
+          {
+            "date": "2026-09-11",
+            "topic": "Midterm 1",
+            "rowType": "Exam_Locked",
+            "targetLockedDate": "2027-02-03"
+          },
+          {
+            "date": "2026-09-14",
+            "topic": "Greedy Algorithms",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-09-16",
+            "topic": "Dynamic Programming",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-09-18",
+            "topic": "DP Workshop",
+            "rowType": "Flex"
+          },
+          {
+            "date": "2026-09-21",
+            "topic": "Graph Traversal",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-09-23",
+            "topic": "Shortest Paths",
+            "rowType": "Class"
+          },
+          {
+            "date": "2026-09-25",
+            "topic": "Midterm 2",
+            "rowType": "Exam_Locked",
+            "targetLockedDate": "2027-02-17"
+          },
+          {
+            "date": "2026-09-28",
+            "topic": "NP-Completeness",
+            "rowType": "Class"
+          }
+        ],
+        {
+          "courseTitle": "CS 350 Snow-Day Preservation",
+          "sourceDays": "MWF",
+          "targetStartDate": "2027-01-25",
+          "targetEndDate": "2027-02-19",
+          "targetDays": "MWF",
+          "repackMode": "1-to-1",
+          "holidayPreset": "NONE",
+          "snowDays": [
+            {
+              "date": "2027-01-25",
+              "label": "January Blizzard"
+            },
+            {
+              "date": "2027-02-08",
+              "label": "February Freeze"
+            }
+          ],
+          "snowPolicy": "consume_flex_first"
+        }
+      ],
+      "expected": {
+        "repackModeUsed": "1-to-1",
+        "warnings": [],
+        "snowDaysApplied": [
+          {
+            "date": "2027-01-25",
+            "weekday": "Mon",
+            "label": "January Blizzard"
+          },
+          {
+            "date": "2027-02-08",
+            "weekday": "Mon",
+            "label": "February Freeze"
+          }
+        ],
+        "droppedFlexRows": [
+          {
+            "topic": "Pre-Exam Buffer",
+            "rowType": "Flex",
+            "droppedForSnowDay": "2027-01-25"
+          },
+          {
+            "topic": "DP Workshop",
+            "rowType": "Flex",
+            "droppedForSnowDay": "2027-02-08"
+          }
+        ],
+        "stats": {
+          "totalInputRows": 12,
+          "totalTargetSlots": 10,
+          "scheduledCount": 10,
+          "lockedExamsCount": 2,
+          "overflowCount": 0,
+          "droppedFlexCount": 2
+        }
+      },
+      "assertions": [
+        {
+          "path": "schedule.3.date",
+          "op": "eq",
+          "value": "2027-02-03"
+        },
+        {
+          "path": "schedule.3.rowType",
+          "op": "eq",
+          "value": "Exam_Locked"
+        },
+        {
+          "path": "schedule.3.topic",
+          "op": "eq",
+          "value": "Midterm 1"
+        },
+        {
+          "path": "schedule.8.date",
+          "op": "eq",
+          "value": "2027-02-17"
+        },
+        {
+          "path": "schedule.8.rowType",
+          "op": "eq",
+          "value": "Exam_Locked"
+        },
+        {
+          "path": "schedule.8.topic",
+          "op": "eq",
+          "value": "Midterm 2"
+        },
+        {
+          "path": "schedule.9.date",
+          "op": "eq",
+          "value": "2027-02-19"
+        },
+        {
+          "path": "schedule.9.topic",
+          "op": "eq",
+          "value": "NP-Completeness"
+        }
+      ]
+    },
+    {
+      "id": "syllabusshift-dual-section-06",
+      "description": "Canvas/Word TSV table header aliases (Meeting Date, Course Topic, Required Readings, Homework Due) shifted to TR cadence.",
+      "fn": "shiftSyllabusSchedule",
+      "args": [
+        "Meeting Date\tCourse Topic\tRequired Readings\tHomework Due\tRowType\n2026-08-24\tIntro to Algorithms\tCh 1\tHW 1\tClass\n2026-08-26\tAsymptotics\tCh 2\tHW 2\tClass\n2026-08-28\tRecurrences\tCh 3\tHW 3\tClass",
+        {
+          "courseTitle": "Canvas Header + TR Alias Test",
+          "sourceDays": "MWF",
+          "targetStartDate": "2027-01-19",
+          "targetEndDate": "2027-01-28",
+          "targetDays": "TR",
+          "repackMode": "1-to-1",
+          "holidayPreset": "NONE"
+        }
+      ],
+      "expected": {
+        "repackModeUsed": "1-to-1",
+        "warnings": [],
+        "stats": {
+          "totalInputRows": 3,
+          "totalTargetSlots": 4,
+          "scheduledCount": 3,
+          "lockedExamsCount": 0,
+          "mergedCount": 0,
+          "overflowCount": 0
+        }
+      },
+      "assertions": [
+        {
+          "path": "schedule.0.date",
+          "op": "eq",
+          "value": "2027-01-19"
+        },
+        {
+          "path": "schedule.0.weekday",
+          "op": "eq",
+          "value": "Tue"
+        },
+        {
+          "path": "schedule.0.topic",
+          "op": "eq",
+          "value": "Intro to Algorithms"
+        },
+        {
+          "path": "schedule.0.readings",
+          "op": "eq",
+          "value": "Ch 1"
+        },
+        {
+          "path": "schedule.0.assignments",
+          "op": "eq",
+          "value": "HW 1"
+        },
+        {
+          "path": "schedule.1.date",
+          "op": "eq",
+          "value": "2027-01-21"
+        },
+        {
+          "path": "schedule.1.weekday",
+          "op": "eq",
+          "value": "Thu"
+        },
+        {
+          "path": "schedule.2.date",
+          "op": "eq",
+          "value": "2027-01-26"
+        }
+      ]
+    }
+  ]
+}

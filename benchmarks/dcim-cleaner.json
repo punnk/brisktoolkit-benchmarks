@@ -1,0 +1,601 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "dcim-cleaner",
+  "toolId": "2-19",
+  "slug": "dcim-cleaner",
+  "name": "iPhone DCIM IMG_E, .AAE & Live Photo .MOV Local Cleaner",
+  "entrypoint": "classifyDcimFiles",
+  "methodology": "Inspects local iPhone DCIM folder manifests and File.slice() ISOBMFF QuickTime moov/mvhd duration headers in volatile RAM. Pairs IMG_XXXX stills with non-empty IMG_EXXXX edits, .AAE XML sidecars, and <=4.0s Live Photo .MOV companions while shield-locking >4.0s or unpaired videos, emitting non-destructive _Review_Trash and YYYY/MM archive .ps1/.sh scripts.",
+  "limitations": "Operates on local file metadata and ISOBMFF mvhd headers without decoding video frames or modifying files directly; users must review _Review_Trash/ before permanent deletion.",
+  "disclaimer": "100% offline/local browser execution (zero file uploads); always verify _Review_Trash/ contents before permanently emptying trash.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "ISO/IEC 14496-12 ISOBMFF Standard",
+      "url": "https://www.iso.org/standard/83102.html"
+    },
+    {
+      "label": "W3C File API Specification",
+      "url": "https://www.w3.org/TR/FileAPI/"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "dcim-cleaner-edge-01",
+      "description": "4-part Apple bundle pairing, <=4.0s Live Photo flagging, >4.0s/unknown/unpaired video shield-lock, 0-byte IMG_E guard, and _Review_Trash/ exclusion.",
+      "fn": "classifyDcimFiles",
+      "args": [
+        [
+          {
+            "name": "IMG_1042.HEIC",
+            "relativePath": "100APPLE/IMG_1042.HEIC",
+            "size": 3250400
+          },
+          {
+            "name": "IMG_E1042.JPG",
+            "relativePath": "100APPLE/IMG_E1042.JPG",
+            "size": 2890120
+          },
+          {
+            "name": "IMG_1042.AAE",
+            "relativePath": "100APPLE/IMG_1042.AAE",
+            "size": 1420,
+            "aaeHeadText": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>adjustmentData</key></dict></plist>"
+          },
+          {
+            "name": "IMG_1042.MOV",
+            "relativePath": "100APPLE/IMG_1042.MOV",
+            "size": 4812000,
+            "durationSec": 2.45
+          },
+          {
+            "name": "IMG_1043.JPG",
+            "relativePath": "100APPLE/IMG_1043.JPG",
+            "size": 2410000
+          },
+          {
+            "name": "IMG_1043.MOV",
+            "relativePath": "100APPLE/IMG_1043.MOV",
+            "size": 46200000,
+            "durationSec": 18.75
+          },
+          {
+            "name": "IMG_1044.MOV",
+            "relativePath": "100APPLE/IMG_1044.MOV",
+            "size": 3100000,
+            "durationSec": 3.1
+          },
+          {
+            "name": "IMG_1045.MOV",
+            "relativePath": "100APPLE/IMG_1045.MOV",
+            "size": 9200000,
+            "durationSec": null
+          },
+          {
+            "name": "IMG_1046.JPG",
+            "relativePath": "100APPLE/IMG_1046.JPG",
+            "size": 2100000
+          },
+          {
+            "name": "IMG_E1046.JPG",
+            "relativePath": "100APPLE/IMG_E1046.JPG",
+            "size": 0
+          },
+          {
+            "name": "IMG_0001.JPG",
+            "relativePath": "_Review_Trash/100APPLE/IMG_0001.JPG",
+            "size": 1500000
+          }
+        ],
+        {
+          "replaceOriginalWithEdited": true,
+          "removeAae": true,
+          "removeLivePhotoMov": true,
+          "verifyAaeXml": true,
+          "requirePairedStillForAae": false,
+          "maxLivePhotoSec": 4
+        }
+      ],
+      "expected": {
+        "stats": {
+          "totalScanned": 10,
+          "excludedInTrashCount": 1,
+          "flaggedCount": 3,
+          "reclaimableBytes": 8063820,
+          "protectedCount": 6,
+          "protectedVideoCount": 3,
+          "replaceableOriginalCount": 1,
+          "aaeCount": 1,
+          "livePhotoMovCount": 1,
+          "zipCount": 0
+        }
+      },
+      "assertions": [
+        {
+          "path": "items.0.reason",
+          "op": "eq",
+          "value": "REPLACED_BY_IMG_E"
+        },
+        {
+          "path": "items.0.pairedWith",
+          "op": "eq",
+          "value": "100APPLE/IMG_E1042.JPG"
+        },
+        {
+          "path": "items.1.reason",
+          "op": "eq",
+          "value": "EDITED_KEEP"
+        },
+        {
+          "path": "items.2.reason",
+          "op": "eq",
+          "value": "AAE_SIDECAR"
+        },
+        {
+          "path": "items.3.reason",
+          "op": "eq",
+          "value": "LIVE_PHOTO_MOV"
+        },
+        {
+          "path": "items.4.reason",
+          "op": "eq",
+          "value": "NO_EDITED_PAIR_KEPT"
+        },
+        {
+          "path": "items.5.reason",
+          "op": "eq",
+          "value": "VIDEO_OVER_LIMIT_PROTECTED"
+        },
+        {
+          "path": "items.6.reason",
+          "op": "eq",
+          "value": "UNPAIRED_VIDEO_PROTECTED"
+        },
+        {
+          "path": "items.7.reason",
+          "op": "eq",
+          "value": "UNKNOWN_DURATION_PROTECTED"
+        },
+        {
+          "path": "items.8.reason",
+          "op": "eq",
+          "value": "EMPTY_EDITED_PROTECTED"
+        },
+        {
+          "path": "items.9.reason",
+          "op": "eq",
+          "value": "EDITED_KEEP"
+        },
+        {
+          "path": "excludedTrashFiles",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "excludedTrashFiles.0.relativePath",
+          "op": "eq",
+          "value": "_Review_Trash/100APPLE/IMG_0001.JPG"
+        },
+        {
+          "path": "groups",
+          "op": "length",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "dcim-cleaner-boundary-shield-02",
+      "description": "Exact <=4.0s vs >4.0s Live Photo shield boundary, .MP4 companion pairing, same-stem cross-folder isolation, non-IMG video shield, and unextracted .zip guard.",
+      "fn": "classifyDcimFiles",
+      "args": [
+        [
+          {
+            "name": "IMG_1050.JPG",
+            "relativePath": "100APPLE/IMG_1050.JPG",
+            "size": 2000000
+          },
+          {
+            "name": "IMG_1050.MP4",
+            "relativePath": "100APPLE/IMG_1050.MP4",
+            "size": 4000000,
+            "durationSec": 4
+          },
+          {
+            "name": "IMG_1051.JPG",
+            "relativePath": "100APPLE/IMG_1051.JPG",
+            "size": 2100000
+          },
+          {
+            "name": "IMG_1051.MOV",
+            "relativePath": "100APPLE/IMG_1051.MOV",
+            "size": 12000000,
+            "durationSec": 4.01
+          },
+          {
+            "name": "IMG_1052.HEIC",
+            "relativePath": "100APPLE/IMG_1052.HEIC",
+            "size": 3000000
+          },
+          {
+            "name": "IMG_E1052.JPG",
+            "relativePath": "101APPLE/IMG_E1052.JPG",
+            "size": 2800000
+          },
+          {
+            "name": "IMG_1052.MOV",
+            "relativePath": "101APPLE/IMG_1052.MOV",
+            "size": 3500000,
+            "durationSec": 2.8
+          },
+          {
+            "name": "MVI_1053.MOV",
+            "relativePath": "100APPLE/MVI_1053.MOV",
+            "size": 5000000,
+            "durationSec": 2
+          },
+          {
+            "name": "iCloud Photos.zip",
+            "relativePath": "iCloud Photos.zip",
+            "size": 50000000
+          }
+        ],
+        {
+          "replaceOriginalWithEdited": true,
+          "removeAae": true,
+          "removeLivePhotoMov": true,
+          "verifyAaeXml": true,
+          "requirePairedStillForAae": false,
+          "maxLivePhotoSec": 4
+        }
+      ],
+      "expected": {
+        "stats": {
+          "totalScanned": 9,
+          "excludedInTrashCount": 0,
+          "flaggedCount": 2,
+          "reclaimableBytes": 7500000,
+          "protectedCount": 4,
+          "protectedVideoCount": 2,
+          "replaceableOriginalCount": 0,
+          "aaeCount": 0,
+          "livePhotoMovCount": 2,
+          "zipCount": 1
+        }
+      },
+      "assertions": [
+        {
+          "path": "items.1.reason",
+          "op": "eq",
+          "value": "LIVE_PHOTO_MOV"
+        },
+        {
+          "path": "items.1.pairedWith",
+          "op": "eq",
+          "value": "100APPLE/IMG_1050.JPG"
+        },
+        {
+          "path": "items.3.reason",
+          "op": "eq",
+          "value": "VIDEO_OVER_LIMIT_PROTECTED"
+        },
+        {
+          "path": "items.4.status",
+          "op": "eq",
+          "value": "KEPT"
+        },
+        {
+          "path": "items.4.reason",
+          "op": "eq",
+          "value": "NO_EDITED_PAIR_KEPT"
+        },
+        {
+          "path": "items.6.reason",
+          "op": "eq",
+          "value": "LIVE_PHOTO_MOV"
+        },
+        {
+          "path": "items.6.pairedWith",
+          "op": "eq",
+          "value": "101APPLE/IMG_E1052.JPG"
+        },
+        {
+          "path": "items.7.reason",
+          "op": "eq",
+          "value": "NON_LIVE_PHOTO_VIDEO_PROTECTED"
+        },
+        {
+          "path": "items.8.reason",
+          "op": "eq",
+          "value": "ZIP_ARCHIVE_UNEXTRACTED"
+        }
+      ]
+    },
+    {
+      "id": "dcim-cleaner-aae-orphan-policy-03",
+      "description": "requirePairedStillForAae: false flags paired and orphan valid plist .AAE sidecars while protecting corrupt/non-plist .AAE files.",
+      "fn": "classifyDcimFiles",
+      "args": [
+        [
+          {
+            "name": "IMG_2001.JPG",
+            "relativePath": "100APPLE/IMG_2001.JPG",
+            "size": 2200000
+          },
+          {
+            "name": "IMG_2001.AAE",
+            "relativePath": "100APPLE/IMG_2001.AAE",
+            "size": 1200,
+            "aaeHeadText": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>adjustmentData</key></dict></plist>"
+          },
+          {
+            "name": "IMG_9999.AAE",
+            "relativePath": "100APPLE/IMG_9999.AAE",
+            "size": 980,
+            "aaeHeadText": "<plist version=\"1.0\"><dict><key>adjustmentData</key></dict></plist>"
+          },
+          {
+            "name": "custom_edit.AAE",
+            "relativePath": "100APPLE/custom_edit.AAE",
+            "size": 640,
+            "aaeHeadText": "<plist version=\"1.0\"><dict></dict></plist>"
+          },
+          {
+            "name": "IMG_9998.AAE",
+            "relativePath": "100APPLE/IMG_9998.AAE",
+            "size": 512,
+            "aaeHeadText": "NOT_A_PLIST_BINARY"
+          }
+        ],
+        {
+          "replaceOriginalWithEdited": true,
+          "removeAae": true,
+          "removeLivePhotoMov": true,
+          "verifyAaeXml": true,
+          "requirePairedStillForAae": false,
+          "maxLivePhotoSec": 4
+        }
+      ],
+      "expected": {
+        "stats": {
+          "totalScanned": 5,
+          "excludedInTrashCount": 0,
+          "flaggedCount": 3,
+          "reclaimableBytes": 2820,
+          "protectedCount": 1,
+          "aaeCount": 3
+        }
+      },
+      "assertions": [
+        {
+          "path": "items.1.flagged",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "items.1.reason",
+          "op": "eq",
+          "value": "AAE_SIDECAR"
+        },
+        {
+          "path": "items.1.pairedWith",
+          "op": "eq",
+          "value": "100APPLE/IMG_2001.JPG"
+        },
+        {
+          "path": "items.2.flagged",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "items.2.reason",
+          "op": "eq",
+          "value": "AAE_SIDECAR"
+        },
+        {
+          "path": "items.2.pairedWith",
+          "op": "eq",
+          "value": null
+        },
+        {
+          "path": "items.3.flagged",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "items.3.reason",
+          "op": "eq",
+          "value": "AAE_SIDECAR"
+        },
+        {
+          "path": "items.4.flagged",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "items.4.status",
+          "op": "eq",
+          "value": "PROTECTED"
+        },
+        {
+          "path": "items.4.reason",
+          "op": "eq",
+          "value": "AAE_XML_INVALID_PROTECTED"
+        }
+      ]
+    },
+    {
+      "id": "dcim-cleaner-powershell-apostrophe-04",
+      "description": "PowerShell safe-move script escapes ASCII and smart apostrophes in single-quoted paths, targets _Review_Trash only, and strips traversal/_Review_Trash entries.",
+      "fn": "generatePowerShellScript",
+      "args": [
+        [
+          {
+            "relativePath": "O'Brien's Trip/100APPLE/IMG_1042.HEIC",
+            "size": 3250400,
+            "reason": "REPLACED_BY_IMG_E"
+          },
+          {
+            "relativePath": "Mom’s Album/100APPLE/IMG_1042.MOV",
+            "size": 4812000,
+            "durationSec": 2.45,
+            "reason": "LIVE_PHOTO_MOV"
+          },
+          {
+            "relativePath": "../outside/IMG_9999.JPG",
+            "size": 1000,
+            "reason": "REPLACED_BY_IMG_E"
+          },
+          {
+            "relativePath": "_Review_Trash/100APPLE/IMG_0001.JPG",
+            "size": 1500000,
+            "reason": "REPLACED_BY_IMG_E"
+          }
+        ]
+      ],
+      "assertions": [
+        {
+          "op": "includes",
+          "value": "# Flagged files: 2 (7.69 MB)"
+        },
+        {
+          "op": "includes",
+          "value": "$src = Join-Path $RootDir 'O''Brien''s Trip\\100APPLE\\IMG_1042.HEIC'"
+        },
+        {
+          "op": "includes",
+          "value": "$dest = Join-Path $TrashRoot 'O''Brien''s Trip\\100APPLE\\IMG_1042.HEIC'"
+        },
+        {
+          "op": "includes",
+          "value": "$src = Join-Path $RootDir 'Mom’’s Album\\100APPLE\\IMG_1042.MOV'"
+        },
+        {
+          "op": "includes",
+          "value": "$dest = Join-Path $TrashRoot 'Mom’’s Album\\100APPLE\\IMG_1042.MOV'"
+        },
+        {
+          "op": "includes",
+          "value": "Move-Item -LiteralPath $src -Destination $dest"
+        },
+        {
+          "op": "includes",
+          "value": "Join-Path $RootDir '_Review_Trash'"
+        }
+      ]
+    },
+    {
+      "id": "dcim-cleaner-bash-apostrophe-05",
+      "description": "POSIX Bash safe-move script escapes single quotes via '\\'' in paths, targets ./_Review_Trash/, and filters traversal/_Review_Trash entries.",
+      "fn": "generateBashScript",
+      "args": [
+        [
+          {
+            "relativePath": "O'Brien's Trip/100APPLE/IMG_1042.HEIC",
+            "size": 3250400,
+            "reason": "REPLACED_BY_IMG_E"
+          },
+          {
+            "relativePath": "2025 Vacation/Can't Delete/IMG_1042.MOV",
+            "size": 4812000,
+            "durationSec": 2.45,
+            "reason": "LIVE_PHOTO_MOV"
+          },
+          {
+            "relativePath": "../outside/IMG_9999.JPG",
+            "size": 1000,
+            "reason": "REPLACED_BY_IMG_E"
+          },
+          {
+            "relativePath": "_Review_Trash/100APPLE/IMG_0001.JPG",
+            "size": 1500000,
+            "reason": "REPLACED_BY_IMG_E"
+          }
+        ]
+      ],
+      "assertions": [
+        {
+          "op": "includes",
+          "value": "#!/usr/bin/env bash"
+        },
+        {
+          "op": "includes",
+          "value": "# Flagged files: 2 (7.69 MB)"
+        },
+        {
+          "op": "includes",
+          "value": "TRASH_ROOT=\"./_Review_Trash\""
+        },
+        {
+          "op": "includes",
+          "value": "src='./O'\\''Brien'\\''s Trip/100APPLE/IMG_1042.HEIC'"
+        },
+        {
+          "op": "includes",
+          "value": "dest=\"$TRASH_ROOT/\"'O'\\''Brien'\\''s Trip/100APPLE/IMG_1042.HEIC'"
+        },
+        {
+          "op": "includes",
+          "value": "src='./2025 Vacation/Can'\\''t Delete/IMG_1042.MOV'"
+        },
+        {
+          "op": "includes",
+          "value": "dest=\"$TRASH_ROOT/\"'2025 Vacation/Can'\\''t Delete/IMG_1042.MOV'"
+        },
+        {
+          "op": "includes",
+          "value": "mv -- \"$src\" \"$dest\""
+        }
+      ]
+    },
+    {
+      "id": "dcim-cleaner-yyyymm-archive-06",
+      "description": "PowerShell script with organizeByYearMonth=true emits non-destructive YYYY\\MM subfolder sorting for kept media while moving flagged files to _Review_Trash and skipping already-archived YYYY/MM paths.",
+      "fn": "generatePowerShellScript",
+      "args": [
+        [
+          {
+            "relativePath": "100APPLE/IMG_1042.AAE",
+            "size": 1420,
+            "reason": "AAE_SIDECAR"
+          }
+        ],
+        {
+          "organizeByYearMonth": true,
+          "keptItems": [
+            {
+              "relativePath": "100APPLE/IMG_E1042.JPG",
+              "status": "KEPT"
+            },
+            {
+              "relativePath": "2025/04/IMG_0001.JPG",
+              "status": "KEPT"
+            }
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "op": "includes",
+          "value": "Optional YYYY/MM Archive Organization"
+        },
+        {
+          "op": "includes",
+          "value": "$src = Join-Path $RootDir '100APPLE\\IMG_E1042.JPG'"
+        },
+        {
+          "op": "includes",
+          "value": "$dt.ToString('yyyy') + '\\' + $dt.ToString('MM')"
+        },
+        {
+          "op": "includes",
+          "value": "$ArchivedCount++"
+        },
+        {
+          "op": "includes",
+          "value": "Write-Host \"Archived $ArchivedCount kept file(s) into YYYY\\MM\\ subfolders.\""
+        }
+      ]
+    }
+  ]
+}

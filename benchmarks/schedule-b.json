@@ -1,0 +1,1043 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "schedule-b",
+  "toolId": "2-14",
+  "slug": "schedule-b",
+  "name": "Nonprofit Form 990 Schedule B Threshold & Rollup Screener",
+  "entrypoint": "screenScheduleB",
+  "methodology": "Aggregates Stripe, PayPal, Zeffy (excluding optional platform tips), and Givebutter donor CSVs in volatile browser RAM by normalized email and Name + ZIP5. Evaluates General Rule (>=$5,000) and 501(c)(3) Special Rule (> MAX($5,000, 2% of Part VIII Line 1h)), rolls up DAF sponsor entities, validates US ZIP/state codes vs foreign postal codes, and produces IRC 6104(d) redacted Public Inspection PDFs.",
+  "limitations": "Screening and formatting helper only, not CPA tax advice; complex non-cash appraisal rules, related-party aggregation, and state charity filings require qualified tax counsel.",
+  "disclaimer": "Zero server upload; mathematical screening & formatting aid only, not tax or legal advice — consult a CPA or qualified tax professional before filing IRS Form 990.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "IRS Instructions for Schedule B (Form 990)",
+      "url": "https://www.irs.gov/instructions/i990sb"
+    },
+    {
+      "label": "IRS Public Disclosure Rules (IRC 6104(d))",
+      "url": "https://www.irs.gov/charities-non-profits/public-disclosure-and-availability-of-exempt-organizations-returns-and-applications-documents-subject-to-public-disclosure"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "schedule-b-edge-01",
+      "title": "501(c)(3) Strict >$5k Boundary, <$1k Exclusion, Partial Refund, DAF & ZIP5 Edge Case",
+      "fn": "screenScheduleB",
+      "args": [
+        [
+          {
+            "name": "Donor Alpha",
+            "email": "alpha@example.org",
+            "amount": 5000,
+            "address1": "100 Main St",
+            "city": "Austin",
+            "state": "TX",
+            "zip": "78701",
+            "note": "Exact $5,000 strict > boundary"
+          },
+          {
+            "name": "Donor Beta",
+            "email": "beta@example.org",
+            "amount": 4600,
+            "address1": "200 Oak Ave",
+            "city": "Boston",
+            "state": "MA",
+            "zip": "02108",
+            "note": "Primary gift >= $1k"
+          },
+          {
+            "name": "Donor Beta",
+            "email": "beta@example.org",
+            "amount": 500,
+            "address1": "200 Oak Ave",
+            "city": "Boston",
+            "state": "MA",
+            "zip": "02108",
+            "note": "Excluded < $1k gift"
+          },
+          {
+            "name": "Fidelity Charitable Gift",
+            "email": "grants@fidelitycharitable.org",
+            "amount": 6500,
+            "address1": "PO Box 770001",
+            "city": "Cincinnati",
+            "state": "OH",
+            "zip": "45277",
+            "note": "DAF Grant"
+          },
+          {
+            "name": "Donor Gamma",
+            "email": "gamma@example.org",
+            "amount": 6000,
+            "address1": "12 Pine Rd",
+            "city": "Miami",
+            "state": "FL",
+            "zip": "3313",
+            "note": "Initial pledge before partial refund"
+          },
+          {
+            "name": "Donor Gamma",
+            "email": "gamma@example.org",
+            "amount": -1200,
+            "type": "Payment Refund",
+            "status": "Completed",
+            "address1": "12 Pine Rd",
+            "city": "Miami",
+            "state": "FL",
+            "zip": "3313",
+            "note": "Partial refund adjustment"
+          }
+        ],
+        {
+          "totalContributions": 100000,
+          "publicSupportTest": true,
+          "excludeUnder1000In2Pct": true
+        }
+      ],
+      "expected": {
+        "thresholdCents": 500000,
+        "comparisonOperator": ">",
+        "rule": {
+          "publicSupportTest": true,
+          "excludeUnder1000In2Pct": true,
+          "thresholdCents": 500000,
+          "comparisonOperator": ">"
+        },
+        "summary": {
+          "donorCount": 4,
+          "reportableCount": 1,
+          "nearThresholdCount": 3,
+          "belowCount": 0,
+          "dafFlagCount": 1,
+          "addressIssueCount": 1
+        }
+      },
+      "assertions": [
+        {
+          "path": "donors.0.name",
+          "op": "eq",
+          "value": "Fidelity Charitable Gift"
+        },
+        {
+          "path": "donors.0.status",
+          "op": "eq",
+          "value": "REPORTABLE"
+        },
+        {
+          "path": "donors.0.dafFlag",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "donors.0.reviewFlags",
+          "op": "includes",
+          "value": "PO_BOX_DAF_EFILE_NOTE"
+        },
+        {
+          "path": "donors.1.name",
+          "op": "eq",
+          "value": "Donor Alpha"
+        },
+        {
+          "path": "donors.1.status",
+          "op": "eq",
+          "value": "NEAR_THRESHOLD"
+        },
+        {
+          "path": "donors.1.screenedTotalCents",
+          "op": "eq",
+          "value": 500000
+        },
+        {
+          "path": "donors.2.name",
+          "op": "eq",
+          "value": "Donor Gamma"
+        },
+        {
+          "path": "donors.2.screenedTotalCents",
+          "op": "eq",
+          "value": 480000
+        },
+        {
+          "path": "donors.2.addressValid",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "donors.2.addressIssues",
+          "op": "includes",
+          "value": "INVALID_ZIP"
+        },
+        {
+          "path": "donors.3.name",
+          "op": "eq",
+          "value": "Donor Beta"
+        },
+        {
+          "path": "donors.3.screenedTotalCents",
+          "op": "eq",
+          "value": 460000
+        },
+        {
+          "path": "donors.3.excludedUnder1000Count",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "schedule-b-rollup-platforms-02",
+      "title": "Stripe, PayPal & Zeffy Multi-CSV Rollup Excluding Failed, Refunded, Chargeback & Cancelled Rows",
+      "fn": "screenScheduleB",
+      "args": [
+        [
+          {
+            "fileName": "stripe_synthetic_2025.csv",
+            "text": "id,Created date (UTC),Amount,Amount Refunded,Currency,Status,Customer Email,Customer Name,Billing Details Line1,Billing Details City,Billing Details State,Billing Details Postal Code,Description\nch_2001,2025-02-14 14:20,3200.00,0.00,usd,Succeeded,delta@example.org,Donor Delta,412 Oak Ridge Rd,Austin,TX,78704,Annual Appeal\nch_2002,2025-04-03 09:15,2400.00,0.00,usd,Paid,delta@example.org,Donor Delta,412 Oak Ridge Rd,Austin,TX,78704,Spring Appeal\nch_2003,2025-05-01 12:00,6500.00,0.00,usd,Failed,epsilon@example.org,Donor Epsilon,18 Cedar Ln,Denver,CO,80203,Declined card\nch_2004,2025-06-10 11:00,5500.00,5500.00,usd,Refunded,zeta@example.org,Donor Zeta,99 Pine St,Seattle,WA,98101,Full refund\nch_2005,2025-07-12 08:30,6000.00,1500.00,usd,Partially Refunded,eta@example.org,Donor Eta,50 Elm St,Portland,OR,97205,Partial refund via column\nch_2006,2025-08-20 15:45,7000.00,7000.00,usd,Succeeded,theta@example.org,Donor Theta,88 Maple Dr,Boise,ID,83702,Fully refunded despite Succeeded status"
+          },
+          {
+            "fileName": "paypal_synthetic_2025.csv",
+            "text": "Date,Name,Type,Status,Gross,Fee,Net,From Email Address,Address Line 1,Town/City,State/Province/Region/County/Territory/Prefecture/Republic,Zip/Postal Code,Note\n2025-03-19,Donor Delta,Donation Payment,Completed,1800.00,-52.50,1747.50,delta@example.org,412 Oak Ridge Rd,Austin,TX,78704-1200,PayPal match\n2025-08-05,Donor Iota,Donation Payment,Completed,4500.00,-130.80,4369.20,iota@example.org,742 Evergreen Ter,Portland,OR,97205,Summer pledge\n2025-09-01,Donor Iota,Payment Refund,Completed,-500.00,14.50,-485.50,iota@example.org,742 Evergreen Ter,Portland,OR,97205,Partial refund adjustment\n2025-09-15,Donor Kappa,Chargeback,Reversed,8000.00,0.00,8000.00,kappa@example.org,10 Birch St,Madison,WI,53703,Disputed chargeback"
+          },
+          {
+            "fileName": "zeffy_synthetic_2025.csv",
+            "text": "Payment Date,First Name,Last Name,Email,Donation Amount,Tip,Status,Address,City,State / Province,Postal Code,Note\n2025-10-18,Donor,Iota,,2500.00,0.00,Succeeded,742 Evergreen Ter,Portland,OR,97205,Gala check without email\n2025-11-02,Donor,Lambda,lambda@example.org,9000.00,0.00,Cancelled,101 Main St,Chicago,IL,60601,Cancelled pledge\n2025-12-01,Donor,Mu,mu@example.org,1200.00,15.00,Succeeded,22 Birch Ave,Madison,WI,53703,Year-end gift plus ignored tip"
+          }
+        ],
+        {
+          "totalContributions": 100000,
+          "publicSupportTest": false
+        }
+      ],
+      "expected": {
+        "thresholdCents": 500000,
+        "comparisonOperator": ">=",
+        "platformsDetected": [
+          "stripe",
+          "paypal",
+          "zeffy"
+        ],
+        "summary": {
+          "totalRows": 13,
+          "validGiftCount": 8,
+          "skippedRowCount": 5,
+          "csvTotalCents": 1960000,
+          "donorCount": 4,
+          "reportableCount": 2,
+          "nearThresholdCount": 1,
+          "belowCount": 1,
+          "mergeCount": 1
+        }
+      },
+      "assertions": [
+        {
+          "path": "donors.0.name",
+          "op": "eq",
+          "value": "Donor Delta"
+        },
+        {
+          "path": "donors.0.screenedTotalCents",
+          "op": "eq",
+          "value": 740000
+        },
+        {
+          "path": "donors.0.giftCount",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "donors.0.zip",
+          "op": "eq",
+          "value": "78704-1200"
+        },
+        {
+          "path": "donors.0.zip5",
+          "op": "eq",
+          "value": "78704"
+        },
+        {
+          "path": "donors.1.name",
+          "op": "eq",
+          "value": "Donor Iota"
+        },
+        {
+          "path": "donors.1.screenedTotalCents",
+          "op": "eq",
+          "value": 650000
+        },
+        {
+          "path": "donors.1.giftCount",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "donors.1.reviewFlags",
+          "op": "includes",
+          "value": "AUTO_MERGED_BY_NAME_ZIP"
+        },
+        {
+          "path": "donors.2.name",
+          "op": "eq",
+          "value": "Donor Eta"
+        },
+        {
+          "path": "donors.2.screenedTotalCents",
+          "op": "eq",
+          "value": 450000
+        },
+        {
+          "path": "donors.2.status",
+          "op": "eq",
+          "value": "NEAR_THRESHOLD"
+        },
+        {
+          "path": "donors.3.name",
+          "op": "eq",
+          "value": "Donor Mu"
+        },
+        {
+          "path": "donors.3.screenedTotalCents",
+          "op": "eq",
+          "value": 120000
+        },
+        {
+          "path": "donors.3.status",
+          "op": "eq",
+          "value": "BELOW"
+        }
+      ]
+    },
+    {
+      "id": "schedule-b-general-rule-03",
+      "title": "General Rule >= $5,000 Inclusive Boundary (Ignores 2% Line 1h Calculation)",
+      "fn": "screenScheduleB",
+      "args": [
+        [
+          {
+            "name": "Donor Epsilon",
+            "email": "epsilon@example.org",
+            "amount": 20000,
+            "address1": "500 Oak St",
+            "city": "Austin",
+            "state": "TX",
+            "zip": "78701"
+          },
+          {
+            "name": "Donor Alpha",
+            "email": "alpha@example.org",
+            "amount": 5000,
+            "address1": "100 Main St",
+            "city": "Austin",
+            "state": "TX",
+            "zip": "78701"
+          },
+          {
+            "name": "Donor Beta",
+            "email": "beta@example.org",
+            "amount": 4999.99,
+            "address1": "200 Oak Ave",
+            "city": "Boston",
+            "state": "MA",
+            "zip": "02108"
+          },
+          {
+            "name": "Donor Gamma",
+            "email": "gamma@example.org",
+            "amount": 4000,
+            "address1": "300 Pine St",
+            "city": "Denver",
+            "state": "CO",
+            "zip": "80203"
+          },
+          {
+            "name": "Donor Delta",
+            "email": "delta@example.org",
+            "amount": 3999.99,
+            "address1": "400 Elm St",
+            "city": "Seattle",
+            "state": "WA",
+            "zip": "98101"
+          }
+        ],
+        {
+          "totalContributions": 1000000,
+          "publicSupportTest": false
+        }
+      ],
+      "expected": {
+        "threshold": 5000,
+        "thresholdCents": 500000,
+        "comparisonOperator": ">=",
+        "rule": {
+          "publicSupportTest": false,
+          "twoPercentCents": 2000000,
+          "thresholdCents": 500000,
+          "comparisonOperator": ">="
+        },
+        "summary": {
+          "donorCount": 5,
+          "reportableCount": 2,
+          "nearThresholdCount": 2,
+          "belowCount": 1
+        }
+      },
+      "assertions": [
+        {
+          "path": "donors.0.name",
+          "op": "eq",
+          "value": "Donor Epsilon"
+        },
+        {
+          "path": "donors.0.status",
+          "op": "eq",
+          "value": "REPORTABLE"
+        },
+        {
+          "path": "donors.1.name",
+          "op": "eq",
+          "value": "Donor Alpha"
+        },
+        {
+          "path": "donors.1.status",
+          "op": "eq",
+          "value": "REPORTABLE"
+        },
+        {
+          "path": "donors.2.name",
+          "op": "eq",
+          "value": "Donor Beta"
+        },
+        {
+          "path": "donors.2.status",
+          "op": "eq",
+          "value": "NEAR_THRESHOLD"
+        },
+        {
+          "path": "donors.3.name",
+          "op": "eq",
+          "value": "Donor Gamma"
+        },
+        {
+          "path": "donors.3.status",
+          "op": "eq",
+          "value": "NEAR_THRESHOLD"
+        },
+        {
+          "path": "donors.4.name",
+          "op": "eq",
+          "value": "Donor Delta"
+        },
+        {
+          "path": "donors.4.status",
+          "op": "eq",
+          "value": "BELOW"
+        }
+      ]
+    },
+    {
+      "id": "schedule-b-special-rule-2pct-04",
+      "title": "501(c)(3) Special Rule Strict > MAX($5k, 2% of $1M = $20,000) Boundary",
+      "fn": "screenScheduleB",
+      "args": [
+        [
+          {
+            "name": "Donor Epsilon",
+            "email": "epsilon@example.org",
+            "amount": 20000.01,
+            "address1": "500 Oak St",
+            "city": "Austin",
+            "state": "TX",
+            "zip": "78701"
+          },
+          {
+            "name": "Donor Delta",
+            "email": "delta@example.org",
+            "amount": 20000,
+            "address1": "400 Elm St",
+            "city": "Seattle",
+            "state": "WA",
+            "zip": "98101"
+          },
+          {
+            "name": "Donor Gamma",
+            "email": "gamma@example.org",
+            "amount": 16000,
+            "address1": "300 Pine St",
+            "city": "Denver",
+            "state": "CO",
+            "zip": "80203"
+          },
+          {
+            "name": "Donor Beta",
+            "email": "beta@example.org",
+            "amount": 15999.99,
+            "address1": "200 Oak Ave",
+            "city": "Boston",
+            "state": "MA",
+            "zip": "02108"
+          },
+          {
+            "name": "Donor Alpha",
+            "email": "alpha@example.org",
+            "amount": 5000,
+            "address1": "100 Main St",
+            "city": "Austin",
+            "state": "TX",
+            "zip": "78701"
+          }
+        ],
+        {
+          "totalContributions": 1000000,
+          "publicSupportTest": true,
+          "excludeUnder1000In2Pct": false
+        }
+      ],
+      "expected": {
+        "threshold": 20000,
+        "thresholdCents": 2000000,
+        "comparisonOperator": ">",
+        "rule": {
+          "publicSupportTest": true,
+          "twoPercentCents": 2000000,
+          "thresholdCents": 2000000,
+          "comparisonOperator": ">"
+        },
+        "summary": {
+          "donorCount": 5,
+          "reportableCount": 1,
+          "nearThresholdCount": 2,
+          "belowCount": 2
+        }
+      },
+      "assertions": [
+        {
+          "path": "donors.0.name",
+          "op": "eq",
+          "value": "Donor Epsilon"
+        },
+        {
+          "path": "donors.0.status",
+          "op": "eq",
+          "value": "REPORTABLE"
+        },
+        {
+          "path": "donors.1.name",
+          "op": "eq",
+          "value": "Donor Delta"
+        },
+        {
+          "path": "donors.1.status",
+          "op": "eq",
+          "value": "NEAR_THRESHOLD"
+        },
+        {
+          "path": "donors.2.name",
+          "op": "eq",
+          "value": "Donor Gamma"
+        },
+        {
+          "path": "donors.2.status",
+          "op": "eq",
+          "value": "NEAR_THRESHOLD"
+        },
+        {
+          "path": "donors.3.name",
+          "op": "eq",
+          "value": "Donor Beta"
+        },
+        {
+          "path": "donors.3.status",
+          "op": "eq",
+          "value": "BELOW"
+        },
+        {
+          "path": "donors.4.name",
+          "op": "eq",
+          "value": "Donor Alpha"
+        },
+        {
+          "path": "donors.4.status",
+          "op": "eq",
+          "value": "BELOW"
+        }
+      ]
+    },
+    {
+      "id": "schedule-b-daf-and-zip5-05",
+      "title": "All 14 Built-in DAF Sponsors & USPS ZIP5 / Foreign Postal Validation Matrix",
+      "fn": "screenScheduleB",
+      "args": [
+        [
+          {
+            "name": "Fidelity Charitable",
+            "email": "daf01@example.org",
+            "amount": 6023,
+            "address1": "PO Box 770001",
+            "city": "Cincinnati",
+            "state": "OH",
+            "zip": "45277-0053",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "Schwab Charitable",
+            "email": "daf02@example.org",
+            "amount": 6022,
+            "address1": "211 Main St",
+            "city": "San Francisco",
+            "state": "CA",
+            "zip": "94105",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "Vanguard Charitable",
+            "email": "daf03@example.org",
+            "amount": 6021,
+            "address1": "PO Box 9509",
+            "city": "Warwick",
+            "state": "RI",
+            "zip": "02889",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "National Philanthropic Trust",
+            "email": "daf04@example.org",
+            "amount": 6020,
+            "address1": "165 Township Line Rd",
+            "city": "Jenkintown",
+            "state": "PA",
+            "zip": "19046",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "American Endowment Foundation",
+            "email": "daf05@example.org",
+            "amount": 6019,
+            "address1": "5700 Darrow Rd",
+            "city": "Hudson",
+            "state": "OH",
+            "zip": "44236",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "Renaissance Charitable",
+            "email": "daf06@example.org",
+            "amount": 6018,
+            "address1": "8910 Purdue Rd",
+            "city": "Indianapolis",
+            "state": "IN",
+            "zip": "46268",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "Silicon Valley Community Foundation",
+            "email": "daf07@example.org",
+            "amount": 6017,
+            "address1": "2440 W El Camino Real",
+            "city": "Mountain View",
+            "state": "CA",
+            "zip": "94040",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "Goldman Sachs Philanthropy Fund",
+            "email": "daf08@example.org",
+            "amount": 6016,
+            "address1": "PO Box 15203",
+            "city": "Albany",
+            "state": "NY",
+            "zip": "12212",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "National Christian Foundation",
+            "email": "daf09@example.org",
+            "amount": 6015,
+            "address1": "11625 Rainwater Dr",
+            "city": "Alpharetta",
+            "state": "GA",
+            "zip": "30009",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "Morgan Stanley Global Impact",
+            "email": "daf10@example.org",
+            "amount": 6014,
+            "address1": "1585 Broadway",
+            "city": "New York",
+            "state": "NY",
+            "zip": "10036",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "Daffy Charitable",
+            "email": "daf11@example.org",
+            "amount": 6013,
+            "address1": "18851 NE 29th Ave",
+            "city": "Aventura",
+            "state": "FL",
+            "zip": "33180",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "Charityvest",
+            "email": "daf12@example.org",
+            "amount": 6012,
+            "address1": "1201 Peachtree St NE",
+            "city": "Atlanta",
+            "state": "GA",
+            "zip": "30361",
+            "note": "Grant distribution"
+          },
+          {
+            "name": "Donor Alpha",
+            "email": "daf13@example.org",
+            "amount": 6011,
+            "address1": "100 Main St",
+            "city": "Austin",
+            "state": "TX",
+            "zip": "78701",
+            "note": "DAF grant advisor"
+          },
+          {
+            "name": "Donor Beta",
+            "email": "daf14@example.org",
+            "amount": 6010,
+            "address1": "200 Oak Ave",
+            "city": "Boston",
+            "state": "MA",
+            "zip": "02108",
+            "note": "Donor-Advised Fund distribution"
+          },
+          {
+            "name": "Donor Gamma",
+            "email": "gamma@example.org",
+            "amount": 6009,
+            "address1": "300 Pine St",
+            "city": "Boston",
+            "state": "MA",
+            "zip": "02108",
+            "note": "Valid leading-zero 5-digit ZIP"
+          },
+          {
+            "name": "Donor Delta",
+            "email": "delta@example.org",
+            "amount": 6008,
+            "address1": "400 Oak Ridge Rd",
+            "city": "Austin",
+            "state": "TX",
+            "zip": "78704-1234",
+            "note": "Valid ZIP+4 extracted to zip5"
+          },
+          {
+            "name": "Donor Epsilon",
+            "email": "epsilon@example.org",
+            "amount": 6007,
+            "address1": "500 Maple Rd",
+            "city": "Miami",
+            "state": "FL",
+            "zip": "3313",
+            "note": "Invalid 4-digit ZIP missing leading zero"
+          },
+          {
+            "name": "Donor Zeta",
+            "email": "zeta@example.org",
+            "amount": 6006,
+            "address1": "600 Cedar Ln",
+            "city": "Denver",
+            "state": "CO",
+            "zip": "ABCDE",
+            "note": "Invalid non-numeric US ZIP"
+          },
+          {
+            "name": "Donor Eta",
+            "email": "eta@example.org",
+            "amount": 6005,
+            "address1": "700 Birch St",
+            "city": "Seattle",
+            "state": "WA",
+            "zip": "",
+            "note": "Missing US ZIP"
+          },
+          {
+            "name": "Donor Theta",
+            "email": "theta@example.org",
+            "amount": 6004,
+            "address1": "800 Palm Ave",
+            "city": "Miami",
+            "state": "Florida",
+            "zip": "33139",
+            "note": "Full state name instead of USPS 2-letter code"
+          },
+          {
+            "name": "Donor Iota",
+            "email": "iota@example.org",
+            "amount": 6003,
+            "address1": "",
+            "city": "Austin",
+            "state": "TX",
+            "zip": "78701",
+            "note": "Missing street address1"
+          },
+          {
+            "name": "Donor Kappa",
+            "email": "kappa@example.org",
+            "amount": 6002,
+            "address1": "900 Wellington St",
+            "city": "Ottawa",
+            "state": "ON",
+            "zip": "K1A 0B1",
+            "note": "Inferred foreign Canadian postal code"
+          }
+        ],
+        {
+          "totalContributions": 100000,
+          "publicSupportTest": true
+        }
+      ],
+      "expected": {
+        "thresholdCents": 500000,
+        "comparisonOperator": ">",
+        "summary": {
+          "donorCount": 22,
+          "reportableCount": 22,
+          "dafFlagCount": 14,
+          "addressIssueCount": 5,
+          "reportableAddressIssueCount": 5
+        }
+      },
+      "assertions": [
+        {
+          "path": "donors.0.dafMatches",
+          "op": "includes",
+          "value": "Fidelity Charitable"
+        },
+        {
+          "path": "donors.1.dafMatches",
+          "op": "includes",
+          "value": "Schwab Charitable"
+        },
+        {
+          "path": "donors.2.dafMatches",
+          "op": "includes",
+          "value": "Vanguard Charitable"
+        },
+        {
+          "path": "donors.3.dafMatches",
+          "op": "includes",
+          "value": "National Philanthropic Trust"
+        },
+        {
+          "path": "donors.4.dafMatches",
+          "op": "includes",
+          "value": "American Endowment Foundation"
+        },
+        {
+          "path": "donors.5.dafMatches",
+          "op": "includes",
+          "value": "Renaissance Charitable"
+        },
+        {
+          "path": "donors.6.dafMatches",
+          "op": "includes",
+          "value": "Silicon Valley Community Foundation"
+        },
+        {
+          "path": "donors.7.dafMatches",
+          "op": "includes",
+          "value": "Goldman Sachs Philanthropy Fund"
+        },
+        {
+          "path": "donors.8.dafMatches",
+          "op": "includes",
+          "value": "National Christian Foundation"
+        },
+        {
+          "path": "donors.9.dafMatches",
+          "op": "includes",
+          "value": "Morgan Stanley Global Impact"
+        },
+        {
+          "path": "donors.10.dafMatches",
+          "op": "includes",
+          "value": "Daffy Charitable"
+        },
+        {
+          "path": "donors.11.dafMatches",
+          "op": "includes",
+          "value": "Charityvest"
+        },
+        {
+          "path": "donors.12.dafMatches",
+          "op": "includes",
+          "value": "DAF Keyword"
+        },
+        {
+          "path": "donors.13.dafMatches",
+          "op": "includes",
+          "value": "Donor-Advised Fund"
+        },
+        {
+          "path": "donors.14.addressValid",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "donors.14.zip5",
+          "op": "eq",
+          "value": "02108"
+        },
+        {
+          "path": "donors.15.addressValid",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "donors.15.zip5",
+          "op": "eq",
+          "value": "78704"
+        },
+        {
+          "path": "donors.16.addressValid",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "donors.16.addressIssues",
+          "op": "includes",
+          "value": "INVALID_ZIP"
+        },
+        {
+          "path": "donors.16.zip5",
+          "op": "eq",
+          "value": "3313"
+        },
+        {
+          "path": "donors.17.addressValid",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "donors.17.addressIssues",
+          "op": "includes",
+          "value": "INVALID_ZIP"
+        },
+        {
+          "path": "donors.17.zip5",
+          "op": "eq",
+          "value": ""
+        },
+        {
+          "path": "donors.18.addressValid",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "donors.18.addressIssues",
+          "op": "includes",
+          "value": "MISSING_ZIP"
+        },
+        {
+          "path": "donors.19.addressValid",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "donors.19.addressIssues",
+          "op": "includes",
+          "value": "INVALID_STATE"
+        },
+        {
+          "path": "donors.19.suggestedState",
+          "op": "eq",
+          "value": "FL"
+        },
+        {
+          "path": "donors.20.addressValid",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "donors.20.addressIssues",
+          "op": "includes",
+          "value": "MISSING_ADDRESS1"
+        },
+        {
+          "path": "donors.21.addressValid",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "donors.21.isForeign",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "donors.21.country",
+          "op": "eq",
+          "value": "INTL"
+        }
+      ]
+    },
+    {
+      "id": "schedule-b-daf-rollup-tip-intl-06",
+      "description": "DAF sponsor entity aggregation with soft-credit tracking, Zeffy tip exclusion, and explicit non-US country address tolerance",
+      "fn": "screenScheduleB",
+      "args": [
+        "Payment Date,First Name,Last Name,Email,Total Amount,Zeffy Tip,Status,Address,City,State / Province,Postal Code,Country,Note\n2025-02-10,Alice,Wong,alice@example.org,3200.00,0.00,Succeeded,211 Main St,San Francisco,CA,94105,US,Schwab Charitable DAF Grant\n2025-05-14,Bob,Miller,bob@example.org,3200.00,0.00,Succeeded,211 Main St,San Francisco,CA,94105,US,Schwab Charitable Distribution\n2025-07-01,Claire,Dubois,claire@example.org,6000.00,25.00,Succeeded,10 Baker St,London,,,GB,International wire gift\n2025-07-01,Zeffy,Tip,,25.00,0.00,Succeeded,,,,,US,Zeffy Tip",
+        {
+          "totalContributions": 100000,
+          "publicSupportTest": true,
+          "aggregateDafSponsors": true
+        }
+      ],
+      "expected": {
+        "summary": {
+          "validGiftCount": 3,
+          "skippedRowCount": 1,
+          "donorCount": 2,
+          "reportableCount": 2,
+          "dafAggregatedCount": 1,
+          "excludedPlatformTipCents": 2500,
+          "addressIssueCount": 0
+        }
+      },
+      "assertions": [
+        {
+          "path": "donors.0.name",
+          "op": "eq",
+          "value": "Schwab Charitable"
+        },
+        {
+          "path": "donors.0.screenedTotal",
+          "op": "eq",
+          "value": 6400
+        },
+        {
+          "path": "donors.0.softCreditNames",
+          "op": "eq",
+          "value": [
+            "Alice Wong",
+            "Bob Miller"
+          ]
+        },
+        {
+          "path": "donors.1.screenedTotal",
+          "op": "eq",
+          "value": 5975
+        },
+        {
+          "path": "donors.1.addressValid",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "donors.1.isForeign",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    }
+  ]
+}

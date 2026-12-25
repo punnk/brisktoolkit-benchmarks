@@ -1,0 +1,702 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "customs-packing",
+  "toolId": "2-20",
+  "slug": "customs-packing",
+  "name": "Expat BSF186 / CBP 3299 / ToR1 Customs Packing & Valuation PDF",
+  "entrypoint": "evaluatePackingPlan",
+  "methodology": "Structures Accompanying vs Goods-to-Follow boxes across CBSA BSF186/B4A, US CBP Form 3299, and UK HMRC ToR1 templates. Performs multi-currency FX conversion across 9 currencies with cent-exact rounding, enforces 6-month (CA/UK) vs 12-month (US 19 CFR 148.52) household effects alerts and high-value serial checks, and outputs continuation PDFs and box labels.",
+  "limitations": "Preparation and valuation helper using static editable FX reference rates; not customs brokerage or legal advice—declarants must confirm current forms and official exchange rates with CBSA, CBP, or HMRC.",
+  "disclaimer": "Zero server upload; preparation aid only — not customs brokerage or legal advice; verify final eligibility, exchange rates, and current official forms with CBSA / CBP / HMRC.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "CBSA BSF186 Personal Effects Accounting Document",
+      "url": "https://www.cbsa-asfc.gc.ca/publications/forms-formulaires/bsf186-eng.html"
+    },
+    {
+      "label": "19 CFR Part 148 Subpart F (CBP 3299 Household Effects)",
+      "url": "https://www.ecfr.gov/current/title-19/chapter-I/part-148/subpart-F"
+    },
+    {
+      "label": "UK HMRC Transfer of Residence (ToR1) Guidance",
+      "url": "https://www.gov.uk/guidance/transfer-of-residence-to-great-britain"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "customs-packing-edge-01",
+      "label": "Multi-Currency + CBP 3299 11-Mo & Zero-Drift Edge Case",
+      "fn": "evaluatePackingPlan",
+      "input": {
+        "templateId": "US_CBP3299",
+        "targetCurrency": "USD",
+        "declarant": {
+          "name": "Test Settler",
+          "originCountry": "United Kingdom",
+          "arrivalDate": "2026-06-15",
+          "referenceId": "EDGE-01"
+        },
+        "boxes": [
+          {
+            "boxNumber": "BOX-01",
+            "room": "Office",
+            "shipmentMode": "ACCOMPANYING",
+            "fragile": true,
+            "highValue": true,
+            "items": [
+              {
+                "category": "Electronics",
+                "description": "Used workstation laptop",
+                "qty": 1,
+                "unitValue": 790,
+                "sourceCurrency": "GBP",
+                "ownedSixMonths": true,
+                "ownedMonths": 18,
+                "serialNumber": "SN-EDGE-01"
+              }
+            ]
+          },
+          {
+            "boxNumber": "BOX-02",
+            "room": "Kitchen",
+            "shipmentMode": "GOODS_TO_FOLLOW",
+            "fragile": true,
+            "highValue": false,
+            "items": [
+              {
+                "category": "Kitchen & Cookware",
+                "description": "Used cast-iron cookware set",
+                "qty": 1,
+                "unitValue": 92,
+                "sourceCurrency": "EUR",
+                "ownedSixMonths": true,
+                "ownedMonths": 11,
+                "serialNumber": ""
+              },
+              {
+                "category": "Camera & Optics",
+                "description": "Mirrorless camera body",
+                "qty": 1,
+                "unitValue": 15400,
+                "sourceCurrency": "JPY",
+                "ownedSixMonths": false,
+                "ownedMonths": 4,
+                "serialNumber": ""
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "targetCurrency": "USD",
+        "totals": {
+          "accompanyingCents": 100000,
+          "accompanyingValue": 1000,
+          "goodsToFollowCents": 20000,
+          "goodsToFollowValue": 200,
+          "grandTotalCents": 120000,
+          "grandTotalValue": 1200,
+          "reconciliationDeltaCents": 0,
+          "reconciled": true,
+          "totalBoxes": 2,
+          "totalItems": 3,
+          "totalQty": 3,
+          "currencyTotalsSource": {
+            "GBP": 790,
+            "EUR": 92,
+            "JPY": 15400
+          }
+        },
+        "summaryCounts": {
+          "ownedUnder6Months": 1,
+          "usCbpUnder1Year": 1,
+          "missingSerialNumber": 1,
+          "totalWarnings": 3
+        }
+      },
+      "assertions": [
+        {
+          "path": "template.id",
+          "op": "eq",
+          "value": "US_CBP3299"
+        },
+        {
+          "path": "sections.accompanying.boxCount",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "sections.goodsToFollow.boxCount",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "sections.accompanying.totalConvertedCents",
+          "op": "eq",
+          "value": 100000
+        },
+        {
+          "path": "sections.goodsToFollow.totalConvertedCents",
+          "op": "eq",
+          "value": 20000
+        },
+        {
+          "path": "totals.reconciled",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "customs-packing-ca-bsf186-all-currencies-02",
+      "label": "CBSA BSF186 All 9 Currencies (JPY + 8) & <6-Mo Duty Alerts",
+      "fn": "evaluatePackingPlan",
+      "input": {
+        "templateId": "CA_BSF186",
+        "targetCurrency": "CAD",
+        "declarant": {
+          "name": "Claire Tremblay",
+          "originCountry": "Japan",
+          "arrivalDate": "2026-07-01",
+          "referenceId": "CA-ALL9"
+        },
+        "boxes": [
+          {
+            "boxNumber": "BOX-01",
+            "room": "Office",
+            "shipmentMode": "ACCOMPANYING",
+            "fragile": true,
+            "items": [
+              {
+                "category": "Electronics",
+                "description": "Used laptop",
+                "qty": 1,
+                "unitValue": 500,
+                "sourceCurrency": "USD",
+                "ownedMonths": 18,
+                "serialNumber": "SN-USD-1"
+              },
+              {
+                "category": "Clothing & Footwear",
+                "description": "Winter parka",
+                "qty": 2,
+                "unitValue": 120,
+                "sourceCurrency": "CAD",
+                "ownedMonths": 24,
+                "serialNumber": ""
+              },
+              {
+                "category": "Jewelry & Watches",
+                "description": "Mechanical wristwatch",
+                "qty": 1,
+                "unitValue": 395,
+                "sourceCurrency": "GBP",
+                "ownedMonths": 36,
+                "serialNumber": "SN-GBP-2"
+              },
+              {
+                "category": "Books & Media",
+                "description": "Art monographs",
+                "qty": 3,
+                "unitValue": 46,
+                "sourceCurrency": "EUR",
+                "ownedMonths": 15,
+                "serialNumber": ""
+              }
+            ]
+          },
+          {
+            "boxNumber": "BOX-02",
+            "room": "Kitchen",
+            "shipmentMode": "GOODS_TO_FOLLOW",
+            "fragile": true,
+            "items": [
+              {
+                "category": "Kitchen & Cookware",
+                "description": "Chef knife set",
+                "qty": 1,
+                "unitValue": 153,
+                "sourceCurrency": "AUD",
+                "ownedMonths": 10,
+                "serialNumber": ""
+              },
+              {
+                "category": "Camera & Optics",
+                "description": "Prime lens 35mm",
+                "qty": 1,
+                "unitValue": 46200,
+                "sourceCurrency": "JPY",
+                "ownedMonths": 4,
+                "serialNumber": ""
+              },
+              {
+                "category": "Tools & Sports",
+                "description": "Swiss multitool & gear",
+                "qty": 2,
+                "unitValue": 88,
+                "sourceCurrency": "CHF",
+                "ownedMonths": 20,
+                "serialNumber": ""
+              },
+              {
+                "category": "Linens & Bedding",
+                "description": "Merino wool throw",
+                "qty": 1,
+                "unitValue": 167,
+                "sourceCurrency": "NZD",
+                "ownedMonths": 14,
+                "serialNumber": ""
+              },
+              {
+                "category": "Personal Care & Misc",
+                "description": "Travel humidifier",
+                "qty": 1,
+                "unitValue": 134,
+                "sourceCurrency": "SGD",
+                "ownedMonths": 3,
+                "serialNumber": ""
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "targetCurrency": "CAD",
+        "totals": {
+          "accompanyingCents": 182700,
+          "accompanyingValue": 1827,
+          "goodsToFollowCents": 110400,
+          "goodsToFollowValue": 1104,
+          "grandTotalCents": 293100,
+          "grandTotalValue": 2931,
+          "reconciliationDeltaCents": 0,
+          "reconciled": true,
+          "totalBoxes": 2,
+          "totalItems": 9,
+          "totalQty": 13,
+          "currencyTotalsSource": {
+            "USD": 500,
+            "CAD": 240,
+            "GBP": 395,
+            "EUR": 138,
+            "AUD": 153,
+            "JPY": 46200,
+            "CHF": 176,
+            "NZD": 167,
+            "SGD": 134
+          }
+        },
+        "summaryCounts": {
+          "ownedUnder6Months": 2,
+          "usCbpUnder1Year": 0,
+          "missingSerialNumber": 1,
+          "totalWarnings": 3
+        }
+      },
+      "assertions": [
+        {
+          "path": "template.id",
+          "op": "eq",
+          "value": "CA_BSF186"
+        },
+        {
+          "path": "totals.reconciled",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "totals.reconciliationDeltaCents",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "sections.accompanying.itemCount",
+          "op": "eq",
+          "value": 4
+        },
+        {
+          "path": "sections.goodsToFollow.itemCount",
+          "op": "eq",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "customs-packing-uk-tor1-jpy-rounding-03",
+      "label": "UK ToR1 with JPY Zero-Decimal Target Rounding & $0.00 Footing",
+      "fn": "evaluatePackingPlan",
+      "input": {
+        "templateId": "UK_TOR1",
+        "targetCurrency": "JPY",
+        "declarant": {
+          "name": "Kenji Sato",
+          "originCountry": "United Kingdom",
+          "arrivalDate": "2026-08-10",
+          "referenceId": "JP-TOR1"
+        },
+        "boxes": [
+          {
+            "boxNumber": "BOX-01",
+            "room": "Office",
+            "shipmentMode": "ACCOMPANYING",
+            "fragile": true,
+            "items": [
+              {
+                "category": "Electronics",
+                "description": "Used tablet",
+                "qty": 1,
+                "unitValue": 316,
+                "sourceCurrency": "GBP",
+                "ownedMonths": 14,
+                "serialNumber": "SN-TAB-1"
+              },
+              {
+                "category": "Books & Media",
+                "description": "Reference dictionary",
+                "qty": 1,
+                "unitValue": 19.25,
+                "sourceCurrency": "USD",
+                "ownedMonths": 9,
+                "serialNumber": "ISBN-978"
+              }
+            ]
+          },
+          {
+            "boxNumber": "BOX-02",
+            "room": "Bedroom",
+            "shipmentMode": "GOODS_TO_FOLLOW",
+            "fragile": false,
+            "items": [
+              {
+                "category": "Clothing & Footwear",
+                "description": "Tailored wool suit",
+                "qty": 1,
+                "unitValue": 440,
+                "sourceCurrency": "CHF",
+                "ownedMonths": 18,
+                "serialNumber": "BESPOKE-01"
+              },
+              {
+                "category": "Personal Care & Misc",
+                "description": "Electric shaver",
+                "qty": 1,
+                "unitValue": 134,
+                "sourceCurrency": "SGD",
+                "ownedMonths": 2,
+                "serialNumber": "SHV-02"
+              },
+              {
+                "category": "Kitchen & Cookware",
+                "description": "Cast iron teapot",
+                "qty": 2,
+                "unitValue": 8500,
+                "sourceCurrency": "JPY",
+                "ownedMonths": 24,
+                "serialNumber": "POT-01, POT-02"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "targetCurrency": "JPY",
+        "totals": {
+          "accompanyingCents": 6456500,
+          "accompanyingValue": 64565,
+          "goodsToFollowCents": 10940000,
+          "goodsToFollowValue": 109400,
+          "grandTotalCents": 17396500,
+          "grandTotalValue": 173965,
+          "reconciliationDeltaCents": 0,
+          "reconciled": true,
+          "totalBoxes": 2,
+          "totalItems": 5,
+          "totalQty": 6,
+          "currencyTotalsSource": {
+            "GBP": 316,
+            "USD": 19.25,
+            "CHF": 440,
+            "SGD": 134,
+            "JPY": 17000
+          }
+        },
+        "summaryCounts": {
+          "ownedUnder6Months": 1,
+          "usCbpUnder1Year": 0,
+          "missingSerialNumber": 0,
+          "totalWarnings": 2
+        }
+      },
+      "assertions": [
+        {
+          "path": "template.id",
+          "op": "eq",
+          "value": "UK_TOR1"
+        },
+        {
+          "path": "boxes.0.items.1.convertedLineCents",
+          "op": "eq",
+          "value": 296500
+        },
+        {
+          "path": "boxes.0.items.1.convertedLineValue",
+          "op": "eq",
+          "value": 2965
+        },
+        {
+          "path": "totals.reconciled",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "totals.reconciliationDeltaCents",
+          "op": "eq",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "customs-packing-uk-tor1-fx-override-04",
+      "label": "UK ToR1 Custom FX Overrides, Flat Items & Unaccompanied Mode Normalization",
+      "fn": "evaluatePackingPlan",
+      "input": {
+        "templateId": "UK_TOR1",
+        "targetCurrency": "GBP",
+        "fxRates": {
+          "ratesPerUsd": {
+            "USD": 1,
+            "GBP": 0.8,
+            "EUR": 0.9,
+            "JPY": 150
+          },
+          "pairRates": {
+            "JPY->GBP": 0.0055
+          }
+        },
+        "declarant": {
+          "name": "Amelia Hughes",
+          "originCountry": "United States",
+          "arrivalDate": "2026-09-01",
+          "referenceId": "UK-FX-04"
+        },
+        "items": [
+          {
+            "boxNumber": "CRATE-A",
+            "room": "Living Room",
+            "shipmentMode": "ACCOMPANYING",
+            "category": "Musical Instruments",
+            "description": "Acoustic guitars (pair)",
+            "qty": 2,
+            "unitValue": 500,
+            "sourceCurrency": "USD",
+            "ownedMonths": 24,
+            "serialNumber": "GTR-01, GTR-02"
+          },
+          {
+            "boxNumber": "CRATE-B",
+            "room": "Dining Room",
+            "shipmentMode": "SHIPPING_SEPARATELY",
+            "category": "Kitchen & Cookware",
+            "description": "Crystal glassware set",
+            "qty": 1,
+            "unitValue": 225,
+            "sourceCurrency": "EUR",
+            "ownedMonths": 5,
+            "serialNumber": ""
+          },
+          {
+            "boxNumber": "CRATE-B",
+            "room": "Dining Room",
+            "shipmentMode": "UNACCOMPANIED",
+            "category": "Camera & Optics",
+            "description": "Vintage rangefinder camera",
+            "qty": 1,
+            "unitValue": 40000,
+            "sourceCurrency": "JPY",
+            "ownedMonths": 15,
+            "serialNumber": ""
+          }
+        ]
+      },
+      "expected": {
+        "targetCurrency": "GBP",
+        "totals": {
+          "accompanyingCents": 80000,
+          "accompanyingValue": 800,
+          "goodsToFollowCents": 42000,
+          "goodsToFollowValue": 420,
+          "grandTotalCents": 122000,
+          "grandTotalValue": 1220,
+          "reconciliationDeltaCents": 0,
+          "reconciled": true,
+          "totalBoxes": 2,
+          "totalItems": 3,
+          "totalQty": 4,
+          "currencyTotalsSource": {
+            "USD": 1000,
+            "EUR": 225,
+            "JPY": 40000
+          }
+        },
+        "summaryCounts": {
+          "ownedUnder6Months": 1,
+          "usCbpUnder1Year": 0,
+          "missingSerialNumber": 1,
+          "totalWarnings": 3
+        }
+      },
+      "assertions": [
+        {
+          "path": "fx.ratesToTarget.USD",
+          "op": "eq",
+          "value": 0.8
+        },
+        {
+          "path": "fx.ratesToTarget.JPY",
+          "op": "eq",
+          "value": 0.0055
+        },
+        {
+          "path": "boxes.0.highValue",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "boxes.1.shipmentMode",
+          "op": "eq",
+          "value": "GOODS_TO_FOLLOW"
+        },
+        {
+          "path": "flags.0.code",
+          "op": "eq",
+          "value": "SERIALIZED_MULTI_QTY_NOTE"
+        },
+        {
+          "path": "totals.reconciled",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "customs-packing-cbp3299-readiness-05",
+      "label": "CBP 3299 Readiness Gate (<6 Mo & <12 Mo Household Duty Review)",
+      "fn": "evaluateDeclarationReadiness",
+      "input": {
+        "templateId": "US_CBP3299",
+        "targetCurrency": "USD",
+        "declarant": {
+          "name": "Jordan Lee",
+          "originCountry": "Canada",
+          "arrivalDate": "2026-10-05",
+          "referenceId": "CBP-RDY-05"
+        },
+        "boxes": [
+          {
+            "boxNumber": "BOX-01",
+            "room": "Kitchen",
+            "shipmentMode": "GOODS_TO_FOLLOW",
+            "items": [
+              {
+                "category": "Kitchen & Cookware",
+                "description": "Used espresso machine",
+                "qty": 1,
+                "unitValue": 250,
+                "sourceCurrency": "CAD",
+                "ownedMonths": 8,
+                "serialNumber": "ESP-881"
+              },
+              {
+                "category": "Clothing & Footwear",
+                "description": "New winter boots",
+                "qty": 1,
+                "unitValue": 180,
+                "sourceCurrency": "USD",
+                "ownedSixMonths": false,
+                "ownedMonths": 2,
+                "serialNumber": ""
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "label": "DUTY REVIEW (<6 MO)",
+        "hasBoxes": true,
+        "missingValuationCount": 0,
+        "invalidQtyOrValCount": 0,
+        "serialGapCount": 0,
+        "ownershipUnder6Count": 1,
+        "usCbpUnder1YrCount": 1
+      },
+      "assertions": [
+        {
+          "path": "summary",
+          "op": "includes",
+          "value": "1 item(s) owned <6 months"
+        },
+        {
+          "path": "summary",
+          "op": "includes",
+          "value": "1 item(s) 6–11 mo (CBP 3299)"
+        }
+      ]
+    },
+    {
+      "id": "customs-packing-serial-csv-06",
+      "description": "Mover/Broker CSV export flags >=$1,000 multi-qty line items for MISSING_SERIAL_NUMBER, emits Goods-to-Follow partial-delivery checkoffs, and neutralizes formula cells.",
+      "fn": "exportMoverBrokerCsv",
+      "input": {
+        "templateId": "CA_BSF186",
+        "targetCurrency": "CAD",
+        "boxes": [
+          {
+            "boxNumber": "BOX-09",
+            "room": "Dining Room",
+            "shipmentMode": "GOODS_TO_FOLLOW",
+            "items": [
+              {
+                "category": "Furniture & Rugs",
+                "description": "=Used walnut dining chairs",
+                "qty": 4,
+                "unitValue": 260,
+                "sourceCurrency": "CAD",
+                "ownedSixMonths": true,
+                "serialNumber": ""
+              }
+            ]
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "op": "includes",
+          "value": "Box_Number,Room,Shipment_Mode,Section,Cleared_Checkoff"
+        },
+        {
+          "op": "includes",
+          "value": "Section B: Goods to Follow"
+        },
+        {
+          "op": "includes",
+          "value": "[ ] ___/___"
+        },
+        {
+          "op": "includes",
+          "value": "'=Used walnut dining chairs"
+        },
+        {
+          "op": "includes",
+          "value": "1040.00"
+        },
+        {
+          "op": "includes",
+          "value": "MISSING_SERIAL_NUMBER"
+        }
+      ]
+    }
+  ]
+}

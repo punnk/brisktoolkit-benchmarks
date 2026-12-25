@@ -1,0 +1,623 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "knockout",
+  "toolId": "2-02",
+  "slug": "knockout",
+  "name": "Conduit Knockout Locknut-Clearance & 1:1 Punch Template",
+  "entrypoint": "evaluateKnockoutLayout",
+  "methodology": "Models UL/NEMA conduit hole ODs, hex locknut diameters, Myers Hub flange ODs, Greenlee/M18 punch die cup diameters, and M20-M63 metric cable glands in exact floating/quantized coordinates. Evaluates pairwise center-to-center clearances against governing fitting/die ODs plus wrench clearance (default 0.125 in), checks enclosure edge margins, snaps optional 1-5/8 in (1.625 in) Unistrut pitches, and outputs 1:1 SVG/PDF/DXF layouts deterministically.",
+  "limitations": "Uses standard UL/NEMA locknut, Myers Hub, and Greenlee/M18 die cup dimensions; does not replace physical caliper checks on heavy-duty grounding bushings, explosion-proof fittings, or custom NEMA 3R/4X flange stiffeners.",
+  "disclaimer": "Locknut and Myers Hub clearances use standard UL/NEMA dimensions. Caliper-verify heavy-duty grounding bushings, explosion-proof fittings, and hydraulic punch die cups before cutting NEMA 3R/4X enclosures.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "NEMA 250 Enclosures for Electrical Equipment",
+      "url": "https://www.nema.org/standards/view/enclosures-for-electrical-equipment-1000-volts-maximum"
+    },
+    {
+      "label": "UL Electrical Standards",
+      "url": "https://www.ul.com/"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "knockout-edge-01",
+      "name": "Myers Hub + Unistrut 1-5/8\" Mixed Conduit Clearance & 1:1 Tiling",
+      "fn": "autoPack",
+      "input": {
+        "panelWidth": 16,
+        "panelHeight": 12,
+        "edgeMargin": 0.5,
+        "wrenchGap": 0.125,
+        "unistrutSnap": true,
+        "layoutMode": "2d_custom",
+        "pageSize": "LETTER",
+        "tileOverlap": 0.5,
+        "entries": [
+          {
+            "label": "Main Feed",
+            "tradeSize": "2\"",
+            "conduitType": "Rigid",
+            "fittingType": "myers_hub"
+          },
+          {
+            "label": "Sub-Panel",
+            "tradeSize": "1-1/4\"",
+            "conduitType": "Rigid",
+            "fittingType": "myers_hub"
+          },
+          {
+            "label": "Branch A",
+            "tradeSize": "1\"",
+            "conduitType": "EMT",
+            "fittingType": "sealing_locknut"
+          },
+          {
+            "label": "Controls",
+            "tradeSize": "3/4\"",
+            "conduitType": "EMT",
+            "fittingType": "hex_locknut"
+          }
+        ]
+      },
+      "expected": {
+        "panelWidth": 16,
+        "panelHeight": 12,
+        "unistrutSnap": true,
+        "startOffset": 2.22,
+        "overflow": false,
+        "summary": {
+          "totalKnockouts": 4,
+          "errorCount": 0,
+          "warningCount": 0,
+          "overallStatus": "OK",
+          "hardCollisions": 0,
+          "tightClearances": 0,
+          "flangeInterferences": 0,
+          "dieCupInterferences": 0,
+          "panelOverflows": 0,
+          "unplaceableKnockouts": 0
+        },
+        "tilePlan": {
+          "pageSize": "LETTER",
+          "cols": 2,
+          "rows": 3,
+          "totalTiles": 6
+        }
+      },
+      "assertions": [
+        {
+          "path": "rows",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "entries.0.x",
+          "op": "eq",
+          "value": 2.22
+        },
+        {
+          "path": "entries.1.x",
+          "op": "eq",
+          "value": 5.47
+        },
+        {
+          "path": "entries.2.x",
+          "op": "eq",
+          "value": 8.72
+        },
+        {
+          "path": "entries.3.x",
+          "op": "eq",
+          "value": 11.97
+        },
+        {
+          "path": "entries.0.fittingOD",
+          "op": "eq",
+          "value": 3.44
+        },
+        {
+          "path": "entries.2.fittingOD",
+          "op": "eq",
+          "value": 1.94
+        },
+        {
+          "path": "entries.3.fittingOD",
+          "op": "eq",
+          "value": 1.42
+        }
+      ]
+    },
+    {
+      "id": "knockout-pairwise-collisions-02",
+      "name": "Pairwise Hard Collision (Myers Hub) & Tight Wrench Clearance (Sealing vs Hex Locknut)",
+      "fn": "evaluateKnockoutLayout",
+      "input": {
+        "panelWidth": 16,
+        "panelHeight": 6,
+        "edgeMargin": 0.5,
+        "wrenchGap": 0.125,
+        "entries": [
+          {
+            "id": "h1",
+            "label": "Feed 1",
+            "tradeSize": "2\"",
+            "conduitType": "Rigid",
+            "fittingType": "myers_hub",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "id": "h2",
+            "label": "Feed 2",
+            "tradeSize": "2\"",
+            "conduitType": "Rigid",
+            "fittingType": "myers_hub",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "id": "t1",
+            "label": "Branch 1",
+            "tradeSize": "1\"",
+            "conduitType": "EMT",
+            "fittingType": "sealing_locknut",
+            "x": 10,
+            "y": 3
+          },
+          {
+            "id": "t2",
+            "label": "Branch 2",
+            "tradeSize": "3/4\"",
+            "conduitType": "EMT",
+            "fittingType": "hex_locknut",
+            "x": 11.75,
+            "y": 3
+          }
+        ]
+      },
+      "expected": {
+        "summary": {
+          "totalKnockouts": 4,
+          "errorCount": 1,
+          "warningCount": 1,
+          "overallStatus": "COLLISION",
+          "hardCollisions": 1,
+          "tightClearances": 1,
+          "flangeInterferences": 0,
+          "dieCupInterferences": 0,
+          "panelOverflows": 0,
+          "unplaceableKnockouts": 0
+        }
+      },
+      "assertions": [
+        {
+          "path": "diagnostics",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "diagnostics.0.code",
+          "op": "eq",
+          "value": "HARD_COLLISION"
+        },
+        {
+          "path": "diagnostics.0.clearanceIn",
+          "op": "eq",
+          "value": -0.44
+        },
+        {
+          "path": "diagnostics.1.code",
+          "op": "eq",
+          "value": "TIGHT_CLEARANCE"
+        },
+        {
+          "path": "diagnostics.1.clearanceIn",
+          "op": "eq",
+          "value": 0.07
+        },
+        {
+          "path": "entries.0.flags",
+          "op": "includes",
+          "value": "HARD_COLLISION"
+        },
+        {
+          "path": "entries.1.flags",
+          "op": "includes",
+          "value": "HARD_COLLISION"
+        },
+        {
+          "path": "entries.2.flags",
+          "op": "includes",
+          "value": "TIGHT_CLEARANCE"
+        },
+        {
+          "path": "entries.3.flags",
+          "op": "includes",
+          "value": "TIGHT_CLEARANCE"
+        },
+        {
+          "path": "pairMetrics",
+          "op": "length",
+          "value": 6
+        },
+        {
+          "path": "pairMetrics.0.status",
+          "op": "eq",
+          "value": "HARD_COLLISION"
+        },
+        {
+          "path": "pairMetrics.5.status",
+          "op": "eq",
+          "value": "TIGHT_CLEARANCE"
+        }
+      ]
+    },
+    {
+      "id": "knockout-die-cup-03",
+      "name": "Hydraulic Punch Die Cup Pairwise & Flange Clearance Boundaries",
+      "fn": "evaluateKnockoutLayout",
+      "input": {
+        "panelWidth": 12,
+        "panelHeight": 6,
+        "edgeMargin": 0.5,
+        "wrenchGap": 0.125,
+        "entries": [
+          {
+            "id": "dc1",
+            "label": "Big Hex",
+            "tradeSize": "2-1/2\"",
+            "conduitType": "EMT",
+            "fittingType": "hex_locknut",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "id": "dc2",
+            "label": "Small Hex",
+            "tradeSize": "1/2\"",
+            "conduitType": "EMT",
+            "fittingType": "hex_locknut",
+            "x": 5.36,
+            "y": 3
+          },
+          {
+            "id": "dc3",
+            "label": "Flange Die",
+            "tradeSize": "1\"",
+            "conduitType": "EMT",
+            "fittingType": "hex_locknut",
+            "x": 9,
+            "y": 1.45
+          }
+        ]
+      },
+      "expected": {
+        "summary": {
+          "totalKnockouts": 3,
+          "errorCount": 1,
+          "warningCount": 2,
+          "overallStatus": "COLLISION",
+          "hardCollisions": 0,
+          "tightClearances": 1,
+          "flangeInterferences": 0,
+          "dieCupInterferences": 2,
+          "panelOverflows": 0,
+          "unplaceableKnockouts": 0
+        }
+      },
+      "assertions": [
+        {
+          "path": "diagnostics",
+          "op": "length",
+          "value": 3
+        },
+        {
+          "path": "diagnostics.0.code",
+          "op": "eq",
+          "value": "DIE_CUP_INTERFERENCE"
+        },
+        {
+          "path": "diagnostics.0.severity",
+          "op": "eq",
+          "value": "warning"
+        },
+        {
+          "path": "diagnostics.0.clearanceIn",
+          "op": "eq",
+          "value": -0.05
+        },
+        {
+          "path": "diagnostics.1.code",
+          "op": "eq",
+          "value": "TIGHT_CLEARANCE"
+        },
+        {
+          "path": "diagnostics.2.code",
+          "op": "eq",
+          "value": "DIE_CUP_INTERFERENCE"
+        },
+        {
+          "path": "diagnostics.2.severity",
+          "op": "eq",
+          "value": "error"
+        },
+        {
+          "path": "diagnostics.2.clearanceIn",
+          "op": "eq",
+          "value": -0.0175
+        },
+        {
+          "path": "entries.0.flags",
+          "op": "includes",
+          "value": "DIE_CUP_INTERFERENCE"
+        },
+        {
+          "path": "entries.1.flags",
+          "op": "includes",
+          "value": "DIE_CUP_INTERFERENCE"
+        },
+        {
+          "path": "entries.2.status",
+          "op": "eq",
+          "value": "WARNING"
+        }
+      ]
+    },
+    {
+      "id": "knockout-unistrut-multirow-04",
+      "name": "Multi-Row Auto-Pack with Custom 1-5/8\" Unistrut Start Offset & A4 Landscape Tiling",
+      "fn": "autoPack",
+      "input": {
+        "panelWidth": 10,
+        "panelHeight": 10,
+        "edgeMargin": 0.5,
+        "wrenchGap": 0.125,
+        "unistrutSnap": true,
+        "startOffset": 1.5,
+        "layoutMode": "2d_custom",
+        "multiRow": true,
+        "pageSize": "A4",
+        "orientation": "landscape",
+        "entries": [
+          {
+            "id": "u1",
+            "tradeSize": "1-1/2\"",
+            "conduitType": "Rigid",
+            "fittingType": "myers_hub"
+          },
+          {
+            "id": "u2",
+            "tradeSize": "1-1/4\"",
+            "conduitType": "PVC",
+            "fittingType": "sealing_locknut"
+          },
+          {
+            "id": "u3",
+            "tradeSize": "1\"",
+            "conduitType": "EMT",
+            "fittingType": "hex_locknut"
+          },
+          {
+            "id": "u4",
+            "tradeSize": "1\"",
+            "conduitType": "EMT",
+            "fittingType": "sealing_locknut"
+          },
+          {
+            "id": "u5",
+            "tradeSize": "3/4\"",
+            "conduitType": "EMT",
+            "fittingType": "hex_locknut"
+          }
+        ]
+      },
+      "expected": {
+        "startOffset": 1.5,
+        "overflow": false,
+        "unistrutSnap": true,
+        "summary": {
+          "totalKnockouts": 5,
+          "errorCount": 0,
+          "warningCount": 0,
+          "overallStatus": "OK"
+        },
+        "tilePlan": {
+          "pageSize": "A4",
+          "orientation": "landscape",
+          "totalTiles": 2
+        }
+      },
+      "assertions": [
+        {
+          "path": "rows",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "rows.0.entries.0.strutIndex",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "rows.0.entries.1.strutIndex",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "rows.1.entries.0.rowIndex",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "rows.1.entries.0.strutIndex",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "entries.0.x",
+          "op": "eq",
+          "value": 3.125
+        },
+        {
+          "path": "entries.1.x",
+          "op": "eq",
+          "value": 6.375
+        },
+        {
+          "path": "entries.2.x",
+          "op": "eq",
+          "value": 1.5
+        },
+        {
+          "path": "entries.3.x",
+          "op": "eq",
+          "value": 4.75
+        },
+        {
+          "path": "entries.4.x",
+          "op": "eq",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": "knockout-flange-overflow-05",
+      "name": "Unplaceable Oversize Hub & Out-of-Bounds Flange/Panel Overflow Guard",
+      "fn": "evaluateKnockoutLayout",
+      "input": {
+        "panelWidth": 8,
+        "panelHeight": 4,
+        "edgeMargin": 0.5,
+        "wrenchGap": 0.125,
+        "entries": [
+          {
+            "id": "e1",
+            "label": "Oversize Hub",
+            "tradeSize": "3-1/2\"",
+            "conduitType": "Rigid",
+            "fittingType": "myers_hub",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "id": "e2",
+            "label": "Edge Seal",
+            "tradeSize": "3/4\"",
+            "conduitType": "PVC",
+            "fittingType": "sealing_locknut",
+            "x": 7.4,
+            "y": 2
+          }
+        ]
+      },
+      "expected": {
+        "summary": {
+          "totalKnockouts": 2,
+          "errorCount": 7,
+          "warningCount": 0,
+          "overallStatus": "COLLISION",
+          "hardCollisions": 0,
+          "tightClearances": 0,
+          "flangeInterferences": 2,
+          "dieCupInterferences": 2,
+          "panelOverflows": 2,
+          "unplaceableKnockouts": 1
+        }
+      },
+      "assertions": [
+        {
+          "path": "entries.0.flags",
+          "op": "includes",
+          "value": "UNPLACEABLE_KNOCKOUT"
+        },
+        {
+          "path": "entries.0.flags",
+          "op": "includes",
+          "value": "FLANGE_INTERFERENCE"
+        },
+        {
+          "path": "entries.1.flags",
+          "op": "includes",
+          "value": "PANEL_OVERFLOW"
+        },
+        {
+          "path": "entries.1.flags",
+          "op": "includes",
+          "value": "FLANGE_INTERFERENCE"
+        },
+        {
+          "path": "entries.1.flags",
+          "op": "includes",
+          "value": "DIE_CUP_INTERFERENCE"
+        },
+        {
+          "path": "pairMetrics.0.status",
+          "op": "eq",
+          "value": "OK"
+        }
+      ]
+    },
+    {
+      "id": "knockout-clearance-metric-06",
+      "name": "Wrench-Only Clearance Mode, Metric M32 Gland Preset & Custom Fitting OD Override",
+      "fn": "evaluateKnockoutLayout",
+      "input": {
+        "panelWidth": 10,
+        "panelHeight": 6,
+        "edgeMargin": 0.5,
+        "wrenchGap": 0.125,
+        "clearanceMode": "wrench_only",
+        "entries": [
+          {
+            "id": "g1",
+            "glandPreset": "M32",
+            "x": 1.5,
+            "y": 3
+          },
+          {
+            "id": "g2",
+            "tradeSize": "1\"",
+            "fittingType": "hex_locknut",
+            "customFittingOD": 2,
+            "x": 3.5,
+            "y": 3
+          }
+        ]
+      },
+      "expected": {
+        "clearanceMode": "wrench_only",
+        "summary": {
+          "totalKnockouts": 2,
+          "errorCount": 0,
+          "warningCount": 0,
+          "overallStatus": "OK",
+          "dieCupInterferences": 0
+        }
+      },
+      "assertions": [
+        {
+          "path": "entries.0.glandPreset",
+          "op": "eq",
+          "value": "M32"
+        },
+        {
+          "path": "entries.0.holeOD",
+          "op": "eq",
+          "value": 1.2795
+        },
+        {
+          "path": "entries.0.fittingOD",
+          "op": "eq",
+          "value": 1.6142
+        },
+        {
+          "path": "entries.1.fittingOD",
+          "op": "eq",
+          "value": 2
+        }
+      ]
+    }
+  ]
+}

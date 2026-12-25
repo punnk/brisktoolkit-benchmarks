@@ -1,0 +1,549 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "callnumbers",
+  "toolId": "2-06",
+  "slug": "callnumbers",
+  "name": "LCC & Dewey Call Number Sorter & Shelf-Reading Audit",
+  "entrypoint": "sortCallNumbers",
+  "methodology": "Tokenizes Library of Congress (LCC) class letters, integer class numbers, decimal Cutter fractions, volume/copy/year suffixes, and Dewey Decimal (DDC) numbers into deterministic composite sort keys. Groups or strips shelving prefixes (REF, Oversize, Folio, Juv) and runs an O(n log n) longest non-decreasing subsequence (LNDS) audit on sequential shelf barcode scans.",
+  "limitations": "Implements standard LCC and Dewey collation rules; institution-specific local Cutter overrides or non-standard shelving location prefixes may require custom prefix rules.",
+  "disclaimer": "Sorting and shelf-reading aid only. Verify local library Cutter exceptions, oversized shelving prefixes, and special collection rules before reshelving.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "Library of Congress Classification (LCC)",
+      "url": "https://www.loc.gov/catdir/cpso/lcc.html"
+    },
+    {
+      "label": "Library of Congress Cutter Table",
+      "url": "https://www.loc.gov/aba/pcc/053/table.html"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "callnumbers-edge-01",
+      "description": "LCC decimal Cutter normalization (.C12 2020 < .C12 .D5 < .C123 < .C2), Q. prefix vs Q1 class disambiguation, and UNPARSEABLE handling",
+      "fn": "sortCallNumbers",
+      "args": [
+        [
+          "Q. 796.332 SMI",
+          "PR111 .C2",
+          "PR111 .C12 .D5",
+          "PR111 .C123",
+          "PR111 .C12 2020",
+          "Q1 .S3",
+          "INVALID-??"
+        ],
+        {
+          "scheme": "auto",
+          "prefixMode": "strip_for_sort"
+        }
+      ],
+      "expected": {
+        "summary": {
+          "total": 7,
+          "validCount": 6,
+          "unparseableCount": 1,
+          "duplicateCount": 0,
+          "lccCount": 5,
+          "ddcCount": 1
+        },
+        "records": [
+          {
+            "raw": "Q. 796.332 SMI",
+            "valid": true,
+            "scheme": "ddc",
+            "extractedPrefix": "Q",
+            "coreCallNumber": "796.332 SMI",
+            "sortKey": "DDC 796.332 SMI",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "PR111 .C12 2020",
+            "valid": true,
+            "scheme": "lcc",
+            "extractedPrefix": "",
+            "sortKey": "LCC PR  00000111 C12 0002020",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "PR111 .C12 .D5",
+            "valid": true,
+            "scheme": "lcc",
+            "extractedPrefix": "",
+            "sortKey": "LCC PR  00000111 C12 D5",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "PR111 .C123",
+            "valid": true,
+            "scheme": "lcc",
+            "extractedPrefix": "",
+            "sortKey": "LCC PR  00000111 C123",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "PR111 .C2",
+            "valid": true,
+            "scheme": "lcc",
+            "extractedPrefix": "",
+            "sortKey": "LCC PR  00000111 C2",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "Q1 .S3",
+            "valid": true,
+            "scheme": "lcc",
+            "extractedPrefix": "",
+            "sortKey": "LCC Q   00000001 S3",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "INVALID-??",
+            "valid": false,
+            "scheme": null,
+            "sortKey": "",
+            "status": "UNPARSEABLE",
+            "flags": [
+              "UNPARSEABLE"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "callnumbers-prefix-disambiguation-02",
+      "description": "Disambiguates Q./CD./J. prefixes and bare CD before LCC classes from true LCC Q/CD/J class letters, detects cross-prefix duplicates, and flags unparseable input",
+      "fn": "sortCallNumbers",
+      "args": [
+        [
+          "CD 931 .A5",
+          "CD. 782.421 BEA",
+          "CD PR111 .C12",
+          "Oversize CD 931 .A5",
+          "J 301 .U6",
+          "J. 398.2 GRI",
+          "Q 100 .N3",
+          "Q. QA76.73 .P98",
+          "Spec Coll QA76.73 .P98",
+          "CD 931 .A5",
+          "UNPARSED-???"
+        ],
+        {
+          "scheme": "auto",
+          "prefixMode": "strip_for_sort"
+        }
+      ],
+      "expected": {
+        "summary": {
+          "total": 11,
+          "validCount": 10,
+          "unparseableCount": 1,
+          "duplicateCount": 5,
+          "lccCount": 8,
+          "ddcCount": 2
+        },
+        "records": [
+          {
+            "raw": "J. 398.2 GRI",
+            "scheme": "ddc",
+            "extractedPrefix": "J",
+            "coreCallNumber": "398.2 GRI",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "CD. 782.421 BEA",
+            "scheme": "ddc",
+            "extractedPrefix": "CD",
+            "coreCallNumber": "782.421 BEA",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "CD 931 .A5",
+            "scheme": "lcc",
+            "extractedPrefix": "",
+            "coreCallNumber": "CD 931 .A5",
+            "status": "DUPLICATE",
+            "isDuplicate": true
+          },
+          {
+            "raw": "Oversize CD 931 .A5",
+            "scheme": "lcc",
+            "extractedPrefix": "Oversize",
+            "coreCallNumber": "CD 931 .A5",
+            "status": "DUPLICATE",
+            "isDuplicate": true
+          },
+          {
+            "raw": "CD 931 .A5",
+            "scheme": "lcc",
+            "extractedPrefix": "",
+            "coreCallNumber": "CD 931 .A5",
+            "status": "DUPLICATE",
+            "isDuplicate": true
+          },
+          {
+            "raw": "J 301 .U6",
+            "scheme": "lcc",
+            "extractedPrefix": "",
+            "coreCallNumber": "J 301 .U6",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "CD PR111 .C12",
+            "scheme": "lcc",
+            "extractedPrefix": "CD",
+            "coreCallNumber": "PR111 .C12",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "Q 100 .N3",
+            "scheme": "lcc",
+            "extractedPrefix": "",
+            "coreCallNumber": "Q 100 .N3",
+            "status": "IN_ORDER"
+          },
+          {
+            "raw": "Q. QA76.73 .P98",
+            "scheme": "lcc",
+            "extractedPrefix": "Q",
+            "coreCallNumber": "QA76.73 .P98",
+            "status": "DUPLICATE",
+            "isDuplicate": true
+          },
+          {
+            "raw": "Spec Coll QA76.73 .P98",
+            "scheme": "lcc",
+            "extractedPrefix": "Spec Coll",
+            "coreCallNumber": "QA76.73 .P98",
+            "status": "DUPLICATE",
+            "isDuplicate": true
+          },
+          {
+            "raw": "UNPARSED-???",
+            "valid": false,
+            "scheme": null,
+            "status": "UNPARSEABLE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callnumbers-ddc-sort-03",
+      "description": "Strict DDC sorting with leading-zero classes, decimal ordering, author Cutters, years before volumes, bare Q/CD/J prefixes, and rejection of LCC input",
+      "fn": "sortCallNumbers",
+      "args": [
+        [
+          "796.34 ROW",
+          "Q 796.332 SMI",
+          "510.1 SMI v.2",
+          "510.1 SMI 2020",
+          "510.1 SMI v.1",
+          "510.1 SMI 2019",
+          "510.1 RUS",
+          "005.133 LUT",
+          "CD 004.678 TAN",
+          "004.6 COM",
+          "J 398.2 GRI",
+          "QA76.73 .P98"
+        ],
+        {
+          "scheme": "ddc",
+          "prefixMode": "strip_for_sort"
+        }
+      ],
+      "expected": {
+        "summary": {
+          "total": 12,
+          "validCount": 11,
+          "unparseableCount": 1,
+          "duplicateCount": 0,
+          "lccCount": 0,
+          "ddcCount": 11
+        },
+        "records": [
+          {
+            "raw": "004.6 COM",
+            "scheme": "ddc",
+            "sortKey": "DDC 004.6 COM"
+          },
+          {
+            "raw": "CD 004.678 TAN",
+            "scheme": "ddc",
+            "extractedPrefix": "CD",
+            "sortKey": "DDC 004.678 TAN"
+          },
+          {
+            "raw": "005.133 LUT",
+            "scheme": "ddc",
+            "sortKey": "DDC 005.133 LUT"
+          },
+          {
+            "raw": "J 398.2 GRI",
+            "scheme": "ddc",
+            "extractedPrefix": "J",
+            "sortKey": "DDC 398.2 GRI"
+          },
+          {
+            "raw": "510.1 RUS",
+            "scheme": "ddc",
+            "sortKey": "DDC 510.1 RUS"
+          },
+          {
+            "raw": "510.1 SMI 2019",
+            "scheme": "ddc",
+            "sortKey": "DDC 510.1 SMI 0002019"
+          },
+          {
+            "raw": "510.1 SMI 2020",
+            "scheme": "ddc",
+            "sortKey": "DDC 510.1 SMI 0002020"
+          },
+          {
+            "raw": "510.1 SMI v.1",
+            "scheme": "ddc",
+            "sortKey": "DDC 510.1 SMI 1V000001"
+          },
+          {
+            "raw": "510.1 SMI v.2",
+            "scheme": "ddc",
+            "sortKey": "DDC 510.1 SMI 1V000002"
+          },
+          {
+            "raw": "Q 796.332 SMI",
+            "scheme": "ddc",
+            "extractedPrefix": "Q",
+            "sortKey": "DDC 796.332 SMI"
+          },
+          {
+            "raw": "796.34 ROW",
+            "scheme": "ddc",
+            "sortKey": "DDC 796.34 ROW"
+          },
+          {
+            "raw": "QA76.73 .P98",
+            "valid": false,
+            "scheme": null,
+            "status": "UNPARSEABLE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callnumbers-lnds-audit-04",
+      "description": "O(n log n) LNDS shelf-reading audit verifying decimal Cutters with workmarks, Q./CD. vs Q1/CD 931, bidirectional jumps, duplicate copy tracking, and UNPARSEABLE rows",
+      "fn": "auditShelfOrder",
+      "args": [
+        [
+          "Q. 796.332 SMI",
+          "CD. 796.34 ROW",
+          "CD 931 .A5",
+          "PR111 .C2",
+          "PR111 .C12 2020",
+          "PR111 .C12 .D5",
+          "PR111 .C12 .D5",
+          "PR111 .C12a",
+          "PR111 .C123",
+          "BAD-CALL-99",
+          "Q1 .S3",
+          "PR111 .C1",
+          "QA76.73 .P98 2020"
+        ],
+        {
+          "scheme": "auto",
+          "prefixMode": "strip_for_sort"
+        }
+      ],
+      "expected": {
+        "lndsIndices": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10,
+          12
+        ],
+        "summary": {
+          "total": 13,
+          "parseableCount": 12,
+          "inLndsCount": 10,
+          "inOrderCount": 9,
+          "outOfOrderCount": 2,
+          "duplicateCount": 2,
+          "unparseableCount": 1,
+          "accuracyPct": 83.3
+        },
+        "misplacedRows": [
+          {
+            "rowNumber": 4,
+            "raw": "PR111 .C2",
+            "status": "OUT_OF_ORDER",
+            "inLnds": false,
+            "expectedAfterRow": 9,
+            "expectedBeforeRow": 11,
+            "shiftDelta": 5
+          },
+          {
+            "rowNumber": 12,
+            "raw": "PR111 .C1",
+            "status": "OUT_OF_ORDER",
+            "inLnds": false,
+            "expectedAfterRow": 3,
+            "expectedBeforeRow": 5,
+            "shiftDelta": -7
+          }
+        ],
+        "duplicateRows": [
+          {
+            "rowNumber": 6,
+            "raw": "PR111 .C12 .D5",
+            "status": "IN_ORDER",
+            "duplicateOfRow": null
+          },
+          {
+            "rowNumber": 7,
+            "raw": "PR111 .C12 .D5",
+            "status": "DUPLICATE",
+            "duplicateOfRow": 6
+          }
+        ],
+        "unparseableRows": [
+          {
+            "rowNumber": 10,
+            "raw": "BAD-CALL-99",
+            "status": "UNPARSEABLE",
+            "inLnds": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "callnumbers-group-prefix-05",
+      "description": "Group-by-prefix mode with customPrefixes (Rare, Vault), !MAIN ordering before named collections, and UNPARSEABLE tail placement",
+      "fn": "sortCallNumbers",
+      "args": [
+        [
+          "Vault PR111 .C2",
+          "Rare PR111 .C123",
+          "PR111 .C12 .D5",
+          "Spec Coll PR111 .C12 2020",
+          "Vault PR111 .C12 .D5",
+          "Rare 796.332 SMI",
+          "MISSING-BARCODE"
+        ],
+        {
+          "scheme": "auto",
+          "prefixMode": "group_by_prefix",
+          "customPrefixes": "Rare, Vault"
+        }
+      ],
+      "expected": {
+        "summary": {
+          "total": 7,
+          "validCount": 6,
+          "unparseableCount": 1,
+          "duplicateCount": 0,
+          "lccCount": 5,
+          "ddcCount": 1
+        },
+        "records": [
+          {
+            "raw": "PR111 .C12 .D5",
+            "extractedPrefix": "",
+            "sortKey": "!MAIN LCC PR  00000111 C12 D5"
+          },
+          {
+            "raw": "Rare 796.332 SMI",
+            "extractedPrefix": "Rare",
+            "scheme": "ddc",
+            "sortKey": "RARE DDC 796.332 SMI"
+          },
+          {
+            "raw": "Rare PR111 .C123",
+            "extractedPrefix": "Rare",
+            "scheme": "lcc",
+            "sortKey": "RARE LCC PR  00000111 C123"
+          },
+          {
+            "raw": "Spec Coll PR111 .C12 2020",
+            "extractedPrefix": "Spec Coll",
+            "sortKey": "SPEC_COLL LCC PR  00000111 C12 0002020"
+          },
+          {
+            "raw": "Vault PR111 .C12 .D5",
+            "extractedPrefix": "Vault",
+            "sortKey": "VAULT LCC PR  00000111 C12 D5"
+          },
+          {
+            "raw": "Vault PR111 .C2",
+            "extractedPrefix": "Vault",
+            "sortKey": "VAULT LCC PR  00000111 C2"
+          },
+          {
+            "raw": "MISSING-BARCODE",
+            "valid": false,
+            "status": "UNPARSEABLE",
+            "flags": [
+              "UNPARSEABLE"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "callnumbers-ils-scan-06",
+      "label": "Sequential Barcode Lookup vs Alma Permanent Call Number Shelf List",
+      "fn": "compareScannedSequence",
+      "args": [
+        [
+          "3901501",
+          "3901502",
+          "3901503"
+        ],
+        [
+          {
+            "Barcode": "3901501",
+            "Permanent Call Number": "PR111 .C12 2020"
+          },
+          {
+            "Barcode": "3901502",
+            "Permanent Call Number": "PR111 .C2"
+          },
+          {
+            "Barcode": "3901503",
+            "Permanent Call Number": "PR111 .C123"
+          }
+        ]
+      ],
+      "expected": {
+        "summary": {
+          "total": 3,
+          "outOfOrderCount": 1,
+          "accuracyPct": 66.7
+        }
+      },
+      "assertions": [
+        {
+          "path": "outOfOrderNotices",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "outOfOrderNotices.0.callNumber",
+          "op": "eq",
+          "value": "PR111 .C2"
+        },
+        {
+          "path": "outOfOrderNotices.0.message",
+          "op": "includes",
+          "value": "Out of order:"
+        }
+      ]
+    }
+  ]
+}

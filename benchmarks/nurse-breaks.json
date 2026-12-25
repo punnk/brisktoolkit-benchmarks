@@ -1,0 +1,473 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "nurse-breaks",
+  "toolId": "2-12",
+  "slug": "nurse-breaks",
+  "name": "Nursing Unit Break-Relief & Buddy Ratio Stagger Planner",
+  "entrypoint": "planNurseBreaks",
+  "methodology": "Schedules shift-relative 15-minute rest and 30-minute meal relief waves for anonymous structural Pod IDs while rejecting patient PHI client-side. Avoids peak med-pass blackout windows, validates Dedicated Break Nurse vs Buddy Cross-Cover peak ratios against California Title 22 and Oregon HB 2697 presets, and exports printable relief logs and .ics reminders.",
+  "limitations": "Administrative break-wave aid using anonymous pod labels only; does not account for real-time patient acuity changes, float pool credentialing, or union contract rules beyond configured ratios.",
+  "disclaimer": "Zero server upload; strictly zero PHI (no patient names, MRNs, or clinical notes); administrative break-scheduling aid only, not clinical or medical staffing advice; comply with facility policies and state safe-staffing laws.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "California CDPH Nurse Staffing Ratios (Title 22)",
+      "url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/Pages/NurseStaffing.aspx"
+    },
+    {
+      "label": "Oregon Health Authority Hospital Staffing (HB 2697)",
+      "url": "https://www.oregon.gov/oha/PH/PROVIDERPARTNERRESOURCES/HEALTHCAREPROVIDERSFACILITIES/HEALTHCAREHEALTHCAREREGULATIONQUALITYIMPROVEMENT/Pages/Hospital-Staffing.aspx"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "nurse-breaks-edge-01",
+      "description": "Overnight ICU 4-pod staggered waves around dual med-pass blackouts (Zero PHI)",
+      "fn": "planNurseBreaks",
+      "input": {
+        "unitType": "icu",
+        "unitMaxRatio": 2,
+        "reliefMode": "dedicated",
+        "breakRnCount": 1,
+        "shiftStart": "19:00",
+        "shiftEnd": "07:30",
+        "shiftDate": "2026-01-15",
+        "blackoutWindows": [
+          {
+            "start": "20:00",
+            "end": "22:00",
+            "label": "PM Med Pass"
+          },
+          {
+            "start": "06:00",
+            "end": "07:30",
+            "label": "AM Labs & Meds"
+          }
+        ],
+        "slots": [
+          {
+            "slotId": "RN-1 / Pod A",
+            "patients": 2
+          },
+          {
+            "slotId": "RN-2 / Pod B",
+            "patients": 2
+          },
+          {
+            "slotId": "RN-3 / Pod C",
+            "patients": 1
+          },
+          {
+            "slotId": "RN-4 / Pod D",
+            "patients": 2
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "feasible": true,
+        "phiBlocked": false,
+        "shiftDurationMin": 750,
+        "hasRatioViolations": false
+      },
+      "assertions": [
+        {
+          "path": "summary.totalSlots",
+          "op": "eq",
+          "value": 4
+        },
+        {
+          "path": "summary.totalBreaksScheduled",
+          "op": "eq",
+          "value": 12
+        },
+        {
+          "path": "blackouts",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "breakRnSelfBreaks.0.assigned",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "icsText",
+          "op": "includes",
+          "value": "BEGIN:VCALENDAR"
+        }
+      ]
+    },
+    {
+      "id": "nurse-breaks-medsurg-02",
+      "description": "Day Med-Surg 6-pod (Pod A-F, 1:5 max) staggered relief waves clearing AM med-pass blackout",
+      "fn": "planNurseBreaks",
+      "input": {
+        "unitType": "medsurg",
+        "unitMaxRatio": 5,
+        "reliefMode": "dedicated",
+        "breakRnCount": 1,
+        "shiftStart": "07:00",
+        "shiftEnd": "19:30",
+        "shiftDate": "2026-01-15",
+        "blackoutWindows": [
+          {
+            "start": "08:00",
+            "end": "10:00",
+            "label": "AM Med Pass"
+          }
+        ],
+        "slots": [
+          {
+            "slotId": "RN-1 / Pod A",
+            "patients": 5
+          },
+          {
+            "slotId": "RN-2 / Pod B",
+            "patients": 5
+          },
+          {
+            "slotId": "RN-3 / Pod C",
+            "patients": 5
+          },
+          {
+            "slotId": "RN-4 / Pod D",
+            "patients": 4
+          },
+          {
+            "slotId": "RN-5 / Pod E",
+            "patients": 5
+          },
+          {
+            "slotId": "RN-6 / Pod F",
+            "patients": 4
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "feasible": true,
+        "phiBlocked": false,
+        "unitType": "medsurg",
+        "unitMaxRatio": 5,
+        "mode": "dedicated",
+        "shiftDurationMin": 750,
+        "hasRatioViolations": false
+      },
+      "assertions": [
+        {
+          "path": "summary.totalSlots",
+          "op": "eq",
+          "value": 6
+        },
+        {
+          "path": "summary.totalBreaksScheduled",
+          "op": "eq",
+          "value": 18
+        },
+        {
+          "path": "slots.0.breaks.0.startTime",
+          "op": "eq",
+          "value": "10:00"
+        },
+        {
+          "path": "slots.0.breaks.0.coveredBy",
+          "op": "eq",
+          "value": "Break RN #1"
+        },
+        {
+          "path": "breakRnSelfBreaks.0.assigned",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "nurse-breaks-stepdown-buddy-03",
+      "description": "Day Stepdown (1:4 max) buddy relief pairing flagging break-overlap ratio violation on heavy pods",
+      "fn": "planNurseBreaks",
+      "input": {
+        "unitType": "stepdown",
+        "unitMaxRatio": 4,
+        "reliefMode": "buddy",
+        "breakRnCount": 1,
+        "shiftStart": "07:00",
+        "shiftEnd": "19:30",
+        "shiftDate": "2026-01-15",
+        "blackoutWindows": [
+          {
+            "start": "08:00",
+            "end": "10:00",
+            "label": "AM Med Pass"
+          }
+        ],
+        "slots": [
+          {
+            "slotId": "RN-1 / Pod A",
+            "patients": 4
+          },
+          {
+            "slotId": "RN-2 / Pod B",
+            "patients": 3
+          },
+          {
+            "slotId": "RN-3 / Pod C",
+            "patients": 2
+          },
+          {
+            "slotId": "RN-4 / Pod D",
+            "patients": 2
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "feasible": true,
+        "phiBlocked": false,
+        "unitType": "stepdown",
+        "unitMaxRatio": 4,
+        "mode": "buddy",
+        "hasRatioViolations": true,
+        "minBreakRnHoursNeeded": 2
+      },
+      "assertions": [
+        {
+          "path": "singleSlotViolations",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "ratioViolations",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "buddyGroups",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "buddyGroups.0.ratioViolation",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "buddyGroups.0.peakLoad",
+          "op": "eq",
+          "value": 4
+        },
+        {
+          "path": "buddyGroups.1.ratioViolation",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "buddyGroups.1.peakLoad",
+          "op": "eq",
+          "value": 7
+        },
+        {
+          "path": "buddyGroups.1.overMaxBy",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "diagnostics.0.code",
+          "op": "eq",
+          "value": "RATIO_VIOLATION"
+        }
+      ]
+    },
+    {
+      "id": "nurse-breaks-ed-blackout-04",
+      "description": "Swing ED (1:4 max, 2 Break RNs) wave staggers splitting cleanly around dual midday and evening med-pass blackouts",
+      "fn": "planNurseBreaks",
+      "input": {
+        "unitType": "ed",
+        "unitMaxRatio": 4,
+        "reliefMode": "dedicated",
+        "breakRnCount": 2,
+        "shiftStart": "11:00",
+        "shiftEnd": "23:30",
+        "shiftDate": "2026-01-15",
+        "blackoutWindows": [
+          {
+            "start": "12:30",
+            "end": "14:45",
+            "label": "Midday Med Pass"
+          },
+          {
+            "start": "16:30",
+            "end": "18:30",
+            "label": "Evening Med Pass"
+          }
+        ],
+        "slots": [
+          {
+            "slotId": "RN-1 / Pod A",
+            "patients": 4
+          },
+          {
+            "slotId": "RN-2 / Pod B",
+            "patients": 4
+          },
+          {
+            "slotId": "RN-3 / Pod C",
+            "patients": 3
+          },
+          {
+            "slotId": "RN-4 / Pod D",
+            "patients": 4
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "feasible": true,
+        "phiBlocked": false,
+        "unitType": "ed",
+        "unitMaxRatio": 4,
+        "mode": "dedicated",
+        "breakRnCount": 2,
+        "hasRatioViolations": false,
+        "minBreakRnCountNeeded": 2
+      },
+      "assertions": [
+        {
+          "path": "summary.totalBreaksScheduled",
+          "op": "eq",
+          "value": 12
+        },
+        {
+          "path": "waves.0.startTime",
+          "op": "eq",
+          "value": "14:45"
+        },
+        {
+          "path": "waves.5.endTime",
+          "op": "eq",
+          "value": "16:30"
+        },
+        {
+          "path": "waves.6.startTime",
+          "op": "eq",
+          "value": "18:30"
+        },
+        {
+          "path": "breakRnSelfBreaks",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "breakRnSelfBreaks.0.assigned",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "breakRnSelfBreaks.1.assigned",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "nurse-breaks-phi-reject-05",
+      "description": "validateZeroPhi rejects synthetic MRN keyword, 7-digit numeric ID, and MM/DD/YYYY date patterns",
+      "fn": "validateZeroPhi",
+      "input": [
+        {
+          "slotId": "RN-1 / Pod A",
+          "note": "MRN #0000000"
+        },
+        {
+          "slotId": "RN-2 / Pod B",
+          "note": "01/15/1990"
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "ok": false,
+        "blocked": true
+      },
+      "assertions": [
+        {
+          "path": "violations",
+          "op": "length",
+          "value": 3
+        },
+        {
+          "path": "violations.0.code",
+          "op": "eq",
+          "value": "PHI_KEYWORD"
+        },
+        {
+          "path": "violations.1.code",
+          "op": "eq",
+          "value": "PHI_NUMERIC_ID"
+        },
+        {
+          "path": "violations.2.code",
+          "op": "eq",
+          "value": "PHI_DATE"
+        },
+        {
+          "path": "summary",
+          "op": "includes",
+          "value": "Blocked 3 potential PHI pattern(s)"
+        }
+      ]
+    },
+    {
+      "id": "nurse-breaks-ca-icu-ratio-06",
+      "description": "CA Title 22 ICU preset (ca_icu) resolves 1:2 max ratio without explicit unitMaxRatio and flags Buddy cross-cover violation",
+      "fn": "planNurseBreaks",
+      "input": {
+        "unitType": "ca_icu",
+        "reliefMode": "buddy",
+        "shiftStart": "07:00",
+        "shiftEnd": "19:30",
+        "shiftDate": "2026-01-16",
+        "blackoutWindows": [
+          {
+            "start": "08:00",
+            "end": "09:30",
+            "label": "AM Med Pass"
+          }
+        ],
+        "slots": [
+          {
+            "slotId": "RN-1 / ICU Bay A",
+            "patients": 2
+          },
+          {
+            "slotId": "RN-2 / ICU Bay B",
+            "patients": 2
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "feasible": true,
+        "phiBlocked": false,
+        "unitType": "ca_icu",
+        "unitMaxRatio": 2,
+        "mode": "buddy",
+        "hasRatioViolations": true,
+        "minBreakRnHoursNeeded": 2
+      },
+      "assertions": [
+        {
+          "path": "buddyGroups.0.peakLoad",
+          "op": "eq",
+          "value": 4
+        },
+        {
+          "path": "buddyGroups.0.overMaxBy",
+          "op": "eq",
+          "value": 2
+        }
+      ]
+    }
+  ]
+}

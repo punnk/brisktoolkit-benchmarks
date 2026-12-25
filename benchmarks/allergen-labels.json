@@ -1,0 +1,391 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "allergen-labels",
+  "toolId": "2-10",
+  "slug": "allergen-labels",
+  "name": "Natasha's Law & EU 1169 Batch Allergen CSV Label Generator",
+  "entrypoint": "analyzeRecipeRow",
+  "methodology": "Tokenizes ingredient strings against UK Natasha's Law / EU Regulation 1169/2011 Annex II 14 statutory allergens (plus multilingual aliases) and US FDA FALCPA/FASTER Act Top 9 allergens. Auto-bolds nested allergens, flags vague sub-ingredients (e.g. flour/butter missing source), verifies Helvetica >=1.2 mm (or >=0.9 mm <80 cm2) x-height, and generates monochrome 203 dpi thermal/Avery PDFs.",
+  "limitations": "Assistive keyword-highlighting and layout verification only; cannot replace statutory supplier allergen audits, cross-contamination PAL assessments, or physical ruler inspection by the FBO.",
+  "disclaimer": "Zero server upload; assistive keyword-highlighting & layout tool only — cannot replace statutory supplier verification, cross-contamination (\"May contain...\") assessment, or physical print inspection by the Food Business Operator (FBO).",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "UK FSA Natasha's Law PPDS Guidance",
+      "url": "https://www.food.gov.uk/business-guidance/introduction-to-allergen-labelling-changes-ppds"
+    },
+    {
+      "label": "EU Regulation 1169/2011 (EUR-Lex)",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011R1169"
+    },
+    {
+      "label": "US FDA FALCPA & FASTER Act Allergens",
+      "url": "https://www.fda.gov/food/food-allergensgluten-free-guidance-documents-regulatory-information/food-allergen-labeling-and-consumer-protection-act-2004-falcpa"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "allergen-labels-edge-01",
+      "fn": "analyzeRecipeRow",
+      "description": "EU 1169/2011 edge vector: statutory allergens + butternut/coconut/buckwheat/cocoa-butter/dairy-free false-positive guards + <80 cm2 0.9 mm x-height floor clamping.",
+      "args": [
+        {
+          "Product_Name": "Butternut & Coconut Tahini Brioche",
+          "Ingredients": "Wheat flour, roasted butternut squash, coconut milk, buckwheat flour, tahini (sesame), dairy-free vegan butter, cocoa butter, pasteurised egg yolk, soy lecithin, sodium metabisulphite E223",
+          "Pack_Surface_Area_Cm2": "65"
+        },
+        {
+          "language": "EN",
+          "emphasisMode": "bold_upper",
+          "fontSizePt": 4.5
+        }
+      ],
+      "expected": {
+        "productName": "Butternut & Coconut Tahini Brioche",
+        "packSurfaceAreaCm2": 65,
+        "minXHeightMm": 0.9,
+        "fontSizePt": 4.88,
+        "xHeightViolation": true,
+        "allergensDetected": [
+          "Cereals containing gluten",
+          "Sesame",
+          "Eggs",
+          "Soybeans",
+          "Sulphur dioxide and sulphites"
+        ]
+      },
+      "assertions": [
+        {
+          "path": "allergensDetected",
+          "op": "length",
+          "value": 5
+        },
+        {
+          "path": "actualXHeightMm",
+          "op": "gte",
+          "value": 0.9
+        },
+        {
+          "path": "warnings",
+          "op": "length",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "allergen-labels-eu14-aliases-02",
+      "fn": "analyzeRecipeRow",
+      "description": "All 14 statutory EU 1169/2011 Annex II allergens across FR/DE/ES/IT/NL language aliases with >=80 cm2 pack surface area enforcing 1.2 mm x-height clamping.",
+      "args": [
+        {
+          "Product_Name": "Pan-European 14-Allergen Tartine",
+          "Ingredients": "Dinkelmehl, crevettes, uova, cabillaud, Erdnüsse, sojabonen, Vollmilch, avellanas, céleri, mostaza, sesamzaad, anidride solforosa, altramuces, mosselen",
+          "Pack_Surface_Area_Cm2": "120"
+        },
+        {
+          "language": "ALL",
+          "emphasisMode": "bold_upper",
+          "fontSizePt": 5.5
+        }
+      ],
+      "expected": {
+        "packSurfaceAreaCm2": 120,
+        "minXHeightMm": 1.2,
+        "fontSizePt": 6.51,
+        "xHeightViolation": true,
+        "allergensDetected": [
+          "Cereals containing gluten",
+          "Crustaceans",
+          "Eggs",
+          "Fish",
+          "Peanuts",
+          "Soybeans",
+          "Milk",
+          "Tree nuts",
+          "Celery",
+          "Mustard",
+          "Sesame",
+          "Sulphur dioxide and sulphites",
+          "Lupin",
+          "Molluscs"
+        ]
+      },
+      "assertions": [
+        {
+          "path": "allergensDetected",
+          "op": "length",
+          "value": 14
+        },
+        {
+          "path": "actualXHeightMm",
+          "op": "gte",
+          "value": 1.2
+        },
+        {
+          "path": "warnings",
+          "op": "length",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "allergen-labels-fp-guards-03",
+      "fn": "analyzeRecipeRow",
+      "description": "EN & EU false-positive guards (butternut, coconut, cocoa butter, buckwheat, dairy-free, egg-free, vegan butter, sunflower lecithin, pine nuts advisory) and compound dairy-word suppression (peanut butter, lait d'amande, leche de soja, oat cream).",
+      "args": [
+        {
+          "Product_Name": "Plant-Forward False-Positive Guard Loaf",
+          "Ingredients": "roasted butternut squash, butter beans, coconut oil, desiccated coconut, kokosmilch, noix de coco, cocoa butter, beurre de cacao, buckwheat, sarrasin, dairy-free cheese, egg-free mayonnaise, vegan butter, sunflower lecithin, nutmeg, water chestnut, eggplant, jellyfish, pine nuts, peanut butter, lait d'amande, leche de soja, oat cream",
+          "Pack_Surface_Area_Cm2": "95"
+        },
+        {
+          "language": "ALL",
+          "emphasisMode": "bold_upper",
+          "fontSizePt": 7,
+          "includeNonEuTreeNuts": false
+        }
+      ],
+      "expected": {
+        "minXHeightMm": 1.2,
+        "fontSizePt": 7,
+        "xHeightViolation": false,
+        "unverifiedAllergenHit": true,
+        "allergensDetected": [
+          "Peanuts",
+          "Tree nuts",
+          "Soybeans",
+          "Cereals containing gluten"
+        ]
+      },
+      "assertions": [
+        {
+          "path": "allergensDetected",
+          "op": "length",
+          "value": 4
+        },
+        {
+          "path": "actualXHeightMm",
+          "op": "gte",
+          "value": 1.2
+        },
+        {
+          "path": "warnings",
+          "op": "length",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "allergen-labels-de-tag-alias-04",
+      "fn": "analyzeRecipeRow",
+      "description": "Single-language DE pack with bold_tag formatting, customAliases, generic malt specificity advisory, and default 1.2 mm x-height floor when pack surface area is omitted.",
+      "args": [
+        {
+          "Product_Name": "Gorgonzola & Senf Laugenstange",
+          "Ingredients": "Weizenmehl, Haselnussmus, Senfsaat, Selleriesalz, Lupinenmehl, Gorgonzola, malt",
+          "Net_Weight": "140g"
+        },
+        {
+          "language": "DE",
+          "emphasisMode": "bold_tag",
+          "customAliases": [
+            {
+              "term": "gorgonzola",
+              "code": "MILK"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "packSurfaceAreaCm2": 0,
+        "minXHeightMm": 1.2,
+        "fontSizePt": 6.51,
+        "xHeightViolation": false,
+        "hasGenericGlutenOrMalt": true,
+        "allergensDetected": [
+          "Cereals containing gluten",
+          "Tree nuts",
+          "Mustard",
+          "Celery",
+          "Lupin",
+          "Milk"
+        ]
+      },
+      "assertions": [
+        {
+          "path": "allergensDetected",
+          "op": "length",
+          "value": 6
+        },
+        {
+          "path": "actualXHeightMm",
+          "op": "gte",
+          "value": 1.2
+        },
+        {
+          "path": "formattedRuns.0.text",
+          "op": "eq",
+          "value": "Weizenmehl (GLUTEN)"
+        },
+        {
+          "path": "formattedRuns.10.text",
+          "op": "eq",
+          "value": "Gorgonzola (MILK)"
+        }
+      ]
+    },
+    {
+      "id": "allergen-labels-pdf-xheight-clamp-05",
+      "fn": "generateLabelsPdf",
+      "description": "Batch PDF rendering on Avery 24-up A4 verifying 0.9 mm (<80 cm2) vs 1.2 mm (>=80 cm2) x-height clamping and compliant bounding-box overflow detection.",
+      "args": [
+        [
+          {
+            "Product_Name": "Mini Oat & Butter Bite",
+            "Ingredients": "Rolled oats, unsalted butter (milk), honey, sea salt",
+            "Pack_Surface_Area_Cm2": "50"
+          },
+          {
+            "Product_Name": "Deluxe Loaded Deli Feast Baguette",
+            "Ingredients": "Artisan baguette (wheat flour, calcium carbonate, iron, niacin, thiamine, water, rye sourdough starter, malted barley flour, yeast, sea salt), roasted chicken breast (chicken breast, water, cornflour, salt), smoked streaky bacon (pork, salt, sodium nitrite, sodium ascorbate), mature cheddar cheese (milk), mayonnaise (rapeseed oil, pasteurised egg yolk, spirit vinegar, dijon mustard, sugar, salt), pickled gherkins, crisp iceberg lettuce, vine tomatoes, red onion, cracked black pepper, celery salt, preservative (sodium metabisulphite E223)",
+            "Net_Weight": "285g",
+            "Use_By": "2026-12-22",
+            "Batch_Lot": "LOT-DLX-901",
+            "Storage_Note": "Keep refrigerated below 5C",
+            "Pack_Surface_Area_Cm2": "150"
+          }
+        ],
+        {
+          "preset": "avery_24up",
+          "language": "EN",
+          "emphasisMode": "bold_upper",
+          "fontSizePt": 4
+        }
+      ],
+      "expected": {
+        "pageCount": 1,
+        "overflowCount": 1
+      },
+      "assertions": [
+        {
+          "path": "pdfBytes.length",
+          "op": "gt",
+          "value": 500
+        },
+        {
+          "path": "labels",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "labels.0.minXHeightMm",
+          "op": "eq",
+          "value": 0.9
+        },
+        {
+          "path": "labels.0.fontSizePt",
+          "op": "eq",
+          "value": 4.88
+        },
+        {
+          "path": "labels.0.xHeightViolation",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "labels.0.overflowWarning",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "labels.0.status",
+          "op": "eq",
+          "value": "COMPLIANT"
+        },
+        {
+          "path": "labels.1.minXHeightMm",
+          "op": "eq",
+          "value": 1.2
+        },
+        {
+          "path": "labels.1.fontSizePt",
+          "op": "eq",
+          "value": 6.51
+        },
+        {
+          "path": "labels.1.xHeightViolation",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "labels.1.overflowWarning",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "labels.1.status",
+          "op": "eq",
+          "value": "OVERFLOW WARNING"
+        }
+      ]
+    },
+    {
+      "id": "allergen-labels-fda-thermal-06",
+      "fn": "generateLabelsPdf",
+      "description": "US FDA FALCPA + FASTER Act Top 9 Contains statement, Brother QL 62mm continuous monochrome thermal roll, FBO address & PAL fields, and non-breaking sub-ingredient specificity audit.",
+      "args": [
+        [
+          {
+            "Product_Name": "Sesame Tahini Brioche",
+            "Ingredients": "Enriched wheat flour, butter, roasted sesame tahini, pasteurised egg yolk, pine nuts",
+            "FBO_Address": "Baker St Bakery Ltd, W1U 6TY",
+            "PAL_Note": "May contain peanuts"
+          }
+        ],
+        {
+          "preset": "brother_ql_62mm",
+          "regime": "us_fda_9",
+          "monochromeThermal": true,
+          "cottageFoodDisclaimer": "Made in a cottage food kitchen."
+        }
+      ],
+      "expected": {
+        "pageCount": 1,
+        "overflowCount": 0
+      },
+      "assertions": [
+        {
+          "path": "pdfBytes.length",
+          "op": "gt",
+          "value": 500
+        },
+        {
+          "path": "preset.widthMm",
+          "op": "eq",
+          "value": 62
+        },
+        {
+          "path": "labels.0.containsStatement",
+          "op": "eq",
+          "value": "Contains: Milk, Eggs, Tree nuts, Wheat, Sesame."
+        },
+        {
+          "path": "labels.0.fboAddress",
+          "op": "eq",
+          "value": "Baker St Bakery Ltd, W1U 6TY"
+        },
+        {
+          "path": "labels.0.palNote",
+          "op": "eq",
+          "value": "May contain peanuts"
+        },
+        {
+          "path": "labels.0.subIngredientAudit.0.term",
+          "op": "eq",
+          "value": "dairy derivative"
+        }
+      ]
+    }
+  ]
+}

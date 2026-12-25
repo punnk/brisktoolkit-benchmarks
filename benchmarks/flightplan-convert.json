@@ -1,0 +1,575 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "flightplan-convert",
+  "toolId": "2-16",
+  "slug": "flightplan-convert",
+  "name": "Flight Plan Converter (.PLN / .FMS / .FPL / .GPX / .KML)",
+  "entrypoint": "convertFlightPlan",
+  "methodology": "Parses and serializes MSFS 2020/2024 .pln (AceXML DMS), X-Plane 11/12 .fms (v1100/v3 with editable AIRAC CYCLE), Garmin FlightPlan/v1 .fpl, GPX 1.1, and KML 2.2 with XXE-safe XML parsing in RAM. Applies Ramer-Douglas-Peucker track thinning, antimeridian unwrapping, consecutive duplicate suppression, 6-10 char waypoint ID sanitization, and Haversine NM leg calculations.",
+  "limitations": "Offline simulation and desk pre-planning format utility only; NOT certified for real-world aviation navigation and excludes SID/STAR/approach procedure database expansions.",
+  "disclaimer": "Zero server upload; file-format utility only — NOT for navigation without official verification. Pilot in Command (PIC) must verify all waypoints, airspace, NOTAMs, and coordinates against current official charts and panel avionics before flight.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "OGC KML 2.2 Standard",
+      "url": "https://www.ogc.org/standard/kml/"
+    },
+    {
+      "label": "TopoGrafix GPX 1.1 Schema",
+      "url": "https://www.topografix.com/gpx.asp"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "flightplan-convert-edge-01",
+      "label": "KPAO->KSNS->KMRY + Antimeridian Crossing & 6-Char Garmin Sanitization",
+      "fn": "convertFlightPlan",
+      "args": [
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BuiltInSelfCheck\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <rte>\n    <name>KPAO-KMRY ANTIMERIDIAN EDGE</name>\n    <rtept lat=\"37.461111\" lon=\"-122.115000\">\n      <name>KPAO</name>\n      <cmt>Palo Alto Airport</cmt>\n    </rtept>\n    <rtept lat=\"36.662778\" lon=\"-121.606389\">\n      <name>KSNS</name>\n      <cmt>Salinas Municipal Airport</cmt>\n    </rtept>\n    <rtept lat=\"36.587000\" lon=\"-121.842900\">\n      <name>MONTEREY BAY</name>\n      <cmt>KMRY Transition</cmt>\n    </rtept>\n    <rtept lat=\"36.600000\" lon=\"179.600000\">\n      <name>PACWEST 1</name>\n      <cmt>West of 180E</cmt>\n    </rtept>\n    <rtept lat=\"36.600000\" lon=\"-179.600000\">\n      <name>PACEAST 1</name>\n      <cmt>East of 180W</cmt>\n    </rtept>\n  </rte>\n</gpx>\n",
+        "fpl",
+        {
+          "maxIdLength": 6,
+          "createdIso": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "sourceFormat": "gpx",
+        "targetFormat": "fpl",
+        "routeName": "KPAO-KMRY ANTIMERIDIAN EDGE",
+        "maxIdLength": 6,
+        "waypointCount": 5,
+        "uniqueWaypointCount": 5,
+        "legCount": 4,
+        "crossesAntimeridian": true,
+        "antimeridianLegs": [
+          3,
+          4
+        ],
+        "sanitizationStats": {
+          "totalPoints": 5,
+          "uniqueWaypoints": 5,
+          "exactCount": 2,
+          "truncatedCount": 3,
+          "strippedCount": 0,
+          "collisionCount": 0,
+          "fallbackCount": 0,
+          "modifiedCount": 3,
+          "reusedCount": 0
+        }
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "waypoints.0.id",
+          "op": "eq",
+          "value": "KPAO"
+        },
+        {
+          "path": "waypoints.0.type",
+          "op": "eq",
+          "value": "AIRPORT"
+        },
+        {
+          "path": "waypoints.1.id",
+          "op": "eq",
+          "value": "KSNS"
+        },
+        {
+          "path": "waypoints.2.id",
+          "op": "eq",
+          "value": "MONTER"
+        },
+        {
+          "path": "waypoints.3.id",
+          "op": "eq",
+          "value": "PACWES"
+        },
+        {
+          "path": "waypoints.4.id",
+          "op": "eq",
+          "value": "PACEAS"
+        },
+        {
+          "path": "legs.0.distanceNm",
+          "op": "gt",
+          "value": 53.5
+        },
+        {
+          "path": "legs.0.distanceNm",
+          "op": "lt",
+          "value": 54
+        },
+        {
+          "path": "legs.0.courseDeg",
+          "op": "eq",
+          "value": 153
+        },
+        {
+          "path": "legs.3.distanceNm",
+          "op": "gt",
+          "value": 38
+        },
+        {
+          "path": "legs.3.distanceNm",
+          "op": "lt",
+          "value": 39
+        },
+        {
+          "path": "legs.3.courseText",
+          "op": "eq",
+          "value": "090"
+        },
+        {
+          "path": "totalDistanceNm",
+          "op": "gt",
+          "value": 2880
+        },
+        {
+          "path": "totalDistanceNm",
+          "op": "lt",
+          "value": 2882
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<flight-plan xmlns=\"http://www8.garmin.com/xmlschemas/FlightPlan/v1\">"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<identifier>MONTER</identifier>"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<identifier>PACWES</identifier>"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<identifier>PACEAS</identifier>"
+        }
+      ]
+    },
+    {
+      "id": "flightplan-convert-10char-dedup-02",
+      "label": "10-Char [A-Z0-9] Sanitization + <=0.0001° Coord Dedup vs 0.0002° Collision (GPX -> KML)",
+      "fn": "convertFlightPlan",
+      "args": [
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <rte>\n    <name>10-Char Sanitization &amp; 0.0001 Dedup</name>\n    <rtept lat=\"37.819900\" lon=\"-122.478300\">\n      <name>Golden Gate Bridge #1</name>\n      <cmt>Bay Gate</cmt>\n    </rtept>\n    <rtept lat=\"37.500000\" lon=\"-122.200000\">\n      <name>---</name>\n      <cmt>Unnamed visual checkpoint</cmt>\n    </rtept>\n    <rtept lat=\"37.820100\" lon=\"-122.478300\">\n      <name>Golden Gate Bridge #2</name>\n      <cmt>0.0002 deg north -> collision</cmt>\n    </rtept>\n    <rtept lat=\"37.819980\" lon=\"-122.478380\">\n      <name>GOLDEN GATE BRIDGE</name>\n      <cmt>0.00008 deg revisit -> dedup</cmt>\n    </rtept>\n    <rtept lat=\"37.500095\" lon=\"-122.200095\">\n      <name></name>\n      <cmt>0.000095 deg unnamed revisit -> dedup USR001</cmt>\n    </rtept>\n  </rte>\n</gpx>\n",
+        "kml",
+        {
+          "maxIdLength": 10
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "sourceFormat": "gpx",
+        "targetFormat": "kml",
+        "maxIdLength": 10,
+        "waypointCount": 5,
+        "uniqueWaypointCount": 3,
+        "legCount": 4,
+        "crossesAntimeridian": false,
+        "sanitizationStats": {
+          "totalPoints": 5,
+          "uniqueWaypoints": 3,
+          "truncatedCount": 2,
+          "collisionCount": 1,
+          "fallbackCount": 2,
+          "modifiedCount": 5,
+          "reusedCount": 2
+        }
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "waypoints.0.id",
+          "op": "eq",
+          "value": "GOLDENGATE"
+        },
+        {
+          "path": "waypoints.0.reusedInTable",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "waypoints.1.id",
+          "op": "eq",
+          "value": "USR001"
+        },
+        {
+          "path": "waypoints.1.sanitizationStatus",
+          "op": "eq",
+          "value": "fallback"
+        },
+        {
+          "path": "waypoints.2.id",
+          "op": "eq",
+          "value": "GOLDENGAT2"
+        },
+        {
+          "path": "waypoints.2.sanitizationStatus",
+          "op": "eq",
+          "value": "collision"
+        },
+        {
+          "path": "waypoints.3.id",
+          "op": "eq",
+          "value": "GOLDENGATE"
+        },
+        {
+          "path": "waypoints.3.reusedInTable",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "waypoints.4.id",
+          "op": "eq",
+          "value": "USR001"
+        },
+        {
+          "path": "waypoints.4.reusedInTable",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<kml xmlns=\"http://www.opengis.net/kml/2.2\">"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<coordinates>-122.478300,37.819900</coordinates>"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<LineString>"
+        }
+      ]
+    },
+    {
+      "id": "flightplan-convert-kml-gpx-antimeridian-03",
+      "label": "KML (lon,lat,alt + LineString Enrichment) -> GPX 1.1 Westbound Antimeridian & Type Hints",
+      "fn": "convertFlightPlan",
+      "args": [
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<kml xmlns=\"http://www.opengis.net/kml/2.2\">\n  <Document>\n    <name>Aleutian Antimeridian Crossing</name>\n    <description>KML lon,lat,alt &amp; Point+LineString</description>\n    <Placemark>\n      <name>PADK</name>\n      <description>Adak Airport</description>\n      <Point><coordinates>-176.646031,51.877964,6.7</coordinates></Point>\n    </Placemark>\n    <Placemark>\n      <name>ADK</name>\n      <description>Mount Moffett NDB</description>\n      <Point><coordinates>-176.676111,51.883333,180</coordinates></Point>\n    </Placemark>\n    <Placemark>\n      <name>CHINO</name>\n      <description>RNAV Intersection Fix</description>\n      <Point><coordinates>-179.500000,52.000000,3048</coordinates></Point>\n    </Placemark>\n    <Placemark>\n      <name>BKN</name>\n      <description>Bering VOR-DME</description>\n      <Point><coordinates>179.500000,52.000000,3048</coordinates></Point>\n    </Placemark>\n    <Placemark>\n      <name>Route Path</name>\n      <LineString>\n        <coordinates>-176.646031,51.877964,6.7 -176.676111,51.883333,180 -179.500000,52.000000,3048 179.500000,52.000000,3048</coordinates>\n      </LineString>\n    </Placemark>\n  </Document>\n</kml>\n",
+        "gpx",
+        {
+          "maxIdLength": 8,
+          "hideWatermark": true
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "sourceFormat": "kml",
+        "targetFormat": "gpx",
+        "routeName": "Aleutian Antimeridian Crossing",
+        "maxIdLength": 8,
+        "waypointCount": 4,
+        "uniqueWaypointCount": 4,
+        "legCount": 3,
+        "crossesAntimeridian": true,
+        "antimeridianLegs": [
+          3
+        ]
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "waypoints.0.id",
+          "op": "eq",
+          "value": "PADK"
+        },
+        {
+          "path": "waypoints.0.type",
+          "op": "eq",
+          "value": "AIRPORT"
+        },
+        {
+          "path": "waypoints.0.lat",
+          "op": "eq",
+          "value": 51.877964
+        },
+        {
+          "path": "waypoints.0.lon",
+          "op": "eq",
+          "value": -176.646031
+        },
+        {
+          "path": "waypoints.0.elevationMeters",
+          "op": "eq",
+          "value": 6.7
+        },
+        {
+          "path": "waypoints.1.type",
+          "op": "eq",
+          "value": "NDB"
+        },
+        {
+          "path": "waypoints.2.type",
+          "op": "eq",
+          "value": "INT"
+        },
+        {
+          "path": "waypoints.3.type",
+          "op": "eq",
+          "value": "VOR"
+        },
+        {
+          "path": "legs.2.distanceNm",
+          "op": "gt",
+          "value": 36.5
+        },
+        {
+          "path": "legs.2.distanceNm",
+          "op": "lt",
+          "value": 37.5
+        },
+        {
+          "path": "legs.2.courseDeg",
+          "op": "eq",
+          "value": 270
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "creator=\"FlightPlan Converter\""
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<rtept lat=\"51.877964\" lon=\"-176.646031\">"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<ele>3048.0</ele>"
+        }
+      ]
+    },
+    {
+      "id": "flightplan-convert-fpl-kml-roundtrip-04",
+      "label": "Garmin .FPL (10-Char Table + Closed-Loop Route Reuse) -> .KML Round-Trip",
+      "fn": "convertFlightPlan",
+      "args": [
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<flight-plan xmlns=\"http://www8.garmin.com/xmlschemas/FlightPlan/v1\">\n  <created>2026-06-01T15:30:00Z</created>\n  <waypoint-table>\n    <waypoint>\n      <identifier>KAPA</identifier>\n      <type>AIRPORT</type>\n      <country-code>K2</country-code>\n      <lat>39.570117</lat>\n      <lon>-104.849294</lon>\n      <elevation>1793.4</elevation>\n    </waypoint>\n    <waypoint>\n      <identifier>DENVERVOR1</identifier>\n      <type>VOR</type>\n      <country-code>K2</country-code>\n      <lat>39.812519</lat>\n      <lon>-104.660750</lon>\n      <elevation>1655.0</elevation>\n    </waypoint>\n    <waypoint>\n      <identifier>KBJC</identifier>\n      <type>AIRPORT</type>\n      <country-code>K2</country-code>\n      <lat>39.908806</lat>\n      <lon>-105.117222</lon>\n      <elevation>1724.6</elevation>\n    </waypoint>\n  </waypoint-table>\n  <route>\n    <route-name>FRONT RANGE LOOP</route-name>\n    <flight-plan-index>1</flight-plan-index>\n    <route-point>\n      <waypoint-identifier>KAPA</waypoint-identifier>\n      <waypoint-type>AIRPORT</waypoint-type>\n      <waypoint-country-code>K2</waypoint-country-code>\n    </route-point>\n    <route-point>\n      <waypoint-identifier>DENVERVOR1</waypoint-identifier>\n      <waypoint-type>VOR</waypoint-type>\n      <waypoint-country-code>K2</waypoint-country-code>\n    </route-point>\n    <route-point>\n      <waypoint-identifier>KBJC</waypoint-identifier>\n      <waypoint-type>AIRPORT</waypoint-type>\n      <waypoint-country-code>K2</waypoint-country-code>\n    </route-point>\n    <route-point>\n      <waypoint-identifier>KAPA</waypoint-identifier>\n      <waypoint-type>AIRPORT</waypoint-type>\n      <waypoint-country-code>K2</waypoint-country-code>\n    </route-point>\n  </route>\n</flight-plan>\n",
+        "kml",
+        {
+          "maxIdLength": 10
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "sourceFormat": "fpl",
+        "targetFormat": "kml",
+        "routeName": "FRONT RANGE LOOP",
+        "maxIdLength": 10,
+        "waypointCount": 4,
+        "uniqueWaypointCount": 3,
+        "legCount": 3,
+        "crossesAntimeridian": false,
+        "sanitizationStats": {
+          "totalPoints": 4,
+          "uniqueWaypoints": 3,
+          "exactCount": 4,
+          "truncatedCount": 0,
+          "collisionCount": 0,
+          "reusedCount": 1
+        }
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "waypoints.1.id",
+          "op": "eq",
+          "value": "DENVERVOR1"
+        },
+        {
+          "path": "waypoints.1.type",
+          "op": "eq",
+          "value": "VOR"
+        },
+        {
+          "path": "waypoints.3.id",
+          "op": "eq",
+          "value": "KAPA"
+        },
+        {
+          "path": "waypoints.3.reusedInTable",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "totalDistanceNm",
+          "op": "gt",
+          "value": 62
+        },
+        {
+          "path": "totalDistanceNm",
+          "op": "lt",
+          "value": 63
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<coordinates>-104.849294,39.570117,1793.4</coordinates>"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<coordinates>-104.660750,39.812519,1655.0</coordinates>"
+        }
+      ]
+    },
+    {
+      "id": "flightplan-convert-xxe-immunity-05",
+      "label": "XXE & Billion-Laughs DOCTYPE Immunity + Entity Neutralization",
+      "fn": "convertFlightPlan",
+      "args": [
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE gpx [\n  <!ENTITY xxe SYSTEM \"file:///etc/passwd\">\n  <!ENTITY nested \"&xxe;&xxe;\">\n]>\n<gpx version=\"1.1\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <rte>\n    <name>XXE TEST &xxe;</name>\n    <rtept lat=\"37.618889\" lon=\"-122.375000\">\n      <name>&xxe;</name>\n      <cmt>Payload &xxe; check</cmt>\n    </rtept>\n    <rtept lat=\"37.721389\" lon=\"-122.220833\">\n      <name>KOAK</name>\n      <cmt>Oakland Airport &amp; Tower</cmt>\n    </rtept>\n  </rte>\n</gpx>\n",
+        "fpl",
+        {
+          "maxIdLength": 6,
+          "createdIso": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "sourceFormat": "gpx",
+        "targetFormat": "fpl",
+        "routeName": "XXE TEST &xxe;",
+        "waypointCount": 2,
+        "uniqueWaypointCount": 2,
+        "legCount": 1
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "waypoints.0.id",
+          "op": "eq",
+          "value": "XXE"
+        },
+        {
+          "path": "waypoints.0.comment",
+          "op": "eq",
+          "value": "Payload &xxe; check"
+        },
+        {
+          "path": "waypoints.1.id",
+          "op": "eq",
+          "value": "KOAK"
+        },
+        {
+          "path": "waypoints.1.type",
+          "op": "eq",
+          "value": "AIRPORT"
+        },
+        {
+          "path": "waypoints.1.comment",
+          "op": "eq",
+          "value": "Oakland Airport & Tower"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<identifier>XXE</identifier>"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<route-name>XXE TEST &amp;xxe;</route-name>"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<comment>Payload &amp;xxe; check</comment>"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "<comment>Oakland Airport &amp; Tower</comment>"
+        }
+      ]
+    },
+    {
+      "id": "flightplan-convert-pln-fms-airac-rdp-06",
+      "label": "MSFS .PLN -> X-Plane 12 .FMS with custom AIRAC CYCLE 2603 & RDP track thinning",
+      "fn": "convertFlightPlan",
+      "args": [
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<SimBase.Document Type=\"AceXML\" version=\"1,0\">\n  <FlightPlan.FlightPlan>\n    <Title>KSEZ to KGCN</Title>\n    <ATCWaypoint id=\"KSEZ\">\n      <ATCWaypointType>Airport</ATCWaypointType>\n      <WorldPosition>N34° 50' 55.00\",W111° 47' 19.00\",+004830.00</WorldPosition>\n    </ATCWaypoint>\n    <ATCWaypoint id=\"MID1\">\n      <ATCWaypointType>Intersection</ATCWaypointType>\n      <WorldPosition>N35° 10' 00.00\",W111° 54' 00.00\",+007000.00</WorldPosition>\n    </ATCWaypoint>\n    <ATCWaypoint id=\"FLG\">\n      <ATCWaypointType>VOR</ATCWaypointType>\n      <WorldPosition>N35° 08' 50.00\",W111° 10' 27.00\",+007014.00</WorldPosition>\n    </ATCWaypoint>\n    <ATCWaypoint id=\"KGCN\">\n      <ATCWaypointType>Airport</ATCWaypointType>\n      <WorldPosition>N35° 57' 08.00\",W112° 08' 49.00\",+006609.00</WorldPosition>\n    </ATCWaypoint>\n  </FlightPlan.FlightPlan>\n</SimBase.Document>\n",
+        "fms",
+        {
+          "airacCycle": "2603",
+          "decimate": true,
+          "maxPoints": 3,
+          "toleranceNm": 1
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "sourceFormat": "pln",
+        "targetFormat": "fms",
+        "airacCycle": "2603",
+        "waypointCount": 3,
+        "legCount": 2
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "sanitizationStats.decimatedFromCount",
+          "op": "eq",
+          "value": 4
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "CYCLE 2603"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "ADEP KSEZ"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "ADES KGCN"
+        },
+        {
+          "path": "output",
+          "op": "includes",
+          "value": "NUMENR 3"
+        }
+      ]
+    }
+  ]
+}

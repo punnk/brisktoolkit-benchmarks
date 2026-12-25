@@ -1,0 +1,632 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "adaplumbing",
+  "toolId": "2-03",
+  "slug": "adaplumbing",
+  "name": "ADA Restroom Rough-In & Grab-Bar Blocking Sheet",
+  "entrypoint": "solveAdaPlumbing",
+  "methodology": "Quantizes wall finish layers, subfloor build-up, fixture centerlines, grab-bar heights, flushometer valve spans, and toilet paper dispenser offsets into 1/32 in integer ticks across 2010 ADA Standards, ICC A117.1, and California CBC Chapter 11B. Back-calculates bare-stud and bare-subfloor framing targets and flags ADA 609.3 1-1/2 in lower, 12 in overhead, and TP dispenser conflicts.",
+  "limitations": "Reference layout aid only—not stamped MEP or architectural drawings. Does not model wall-carrier structural stud deflection, local Authority Having Jurisdiction (AHJ) amendments, or custom manufacturer rough-in deviations beyond user inputs.",
+  "disclaimer": "Reference layout aid only—NOT stamped MEP or architectural drawings. Always confirm Authority Having Jurisdiction (AHJ) local amendments and fixture manufacturer rough-in cut sheets prior to installation.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "2010 ADA Standards for Accessible Design",
+      "url": "https://www.ada.gov/law-and-regs/design-standards/2010-stds/"
+    },
+    {
+      "label": "California Building Code Chapter 11B (DSA)",
+      "url": "https://www.dgs.ca.gov/DSA/Resources/Page-Content/Resources-List-Folder/California-Building-Code-Chapter-11B"
+    },
+    {
+      "label": "ICC A117.1 Accessible and Usable Buildings",
+      "url": "https://codes.iccsafe.org/content/ICCA11712017P5"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "adaplumbing-edge-01",
+      "label": "California CBC 11B + 1\" Tile + Flushometer Grab-Bar Collision Edge Case",
+      "fn": "solveAdaPlumbing",
+      "input": {
+        "codeStandard": "CBC_11B",
+        "stallType": "wheelchair_60",
+        "sideWallSide": "left",
+        "wcType": "floor_flushometer",
+        "nominalRearRoughIn": 12,
+        "wcCenterlineOverride": 17.5,
+        "grabBarTopAFF": 34.5,
+        "finishes": {
+          "floorThickness": 0.625,
+          "sideWallThickness": 1,
+          "rearWallThickness": 1
+        },
+        "flushometer": {
+          "offsetFromWC": 0,
+          "supplyStopHeightAFF": 24,
+          "valveTopHeightAFF": 34
+        },
+        "includeLavatory": true
+      },
+      "expected": {
+        "ok": true,
+        "standard": {
+          "id": "CBC_11B",
+          "wcCenterlineMin": 17,
+          "wcCenterlineMax": 18,
+          "lavatorySideMin": 18
+        },
+        "toilet": {
+          "centerlineFinished": {
+            "min": 17,
+            "max": 18,
+            "target": 17.5,
+            "isValid": true
+          },
+          "centerlineBareStud": {
+            "min": 18,
+            "max": 19,
+            "target": 18.5
+          },
+          "rearRoughIn": {
+            "nominalFinished": 12,
+            "bareRearStud": 13,
+            "isCarrier": false
+          },
+          "supplyStubOut": {
+            "applicable": true,
+            "finishedFromSideWall": 17.5,
+            "bareStudFromSideWall": 18.5,
+            "heightAFF": 24,
+            "heightSubfloor": 24.625
+          },
+          "compartment": {
+            "clearWidthMin": 60,
+            "bareStudWidthMin": 61,
+            "clearDepthMin": 59,
+            "bareStudDepthMin": 60
+          }
+        },
+        "grabBars": {
+          "topHeightAFF": {
+            "min": 33,
+            "max": 36,
+            "target": 34.5,
+            "bottomTarget": 33,
+            "isValid": true
+          },
+          "topHeightSubfloor": {
+            "min": 33.625,
+            "max": 36.625,
+            "target": 35.125
+          },
+          "blockingEnvelopeSubfloor": {
+            "bottom": 30.625,
+            "top": 40.625
+          },
+          "rearBar": {
+            "required": true,
+            "finishedFromSideWall": [
+              5.5,
+              41.5
+            ],
+            "bareStudFromSideWall": [
+              6.5,
+              42.5
+            ]
+          },
+          "sideBar": {
+            "required": true,
+            "count": 1,
+            "walls": [
+              "left"
+            ],
+            "startBareStudFromRear": 13,
+            "endBareStudFromRear": 55
+          }
+        },
+        "flushometer": {
+          "applicable": true,
+          "rearBarHorizontalOverlap": true,
+          "collisionStatus": "HARD_COLLISION",
+          "hasHardCollision": true,
+          "has15InchClearanceAlert": true,
+          "hasOverheadWarning": false
+        },
+        "lavatory": {
+          "included": true,
+          "sideWallCenterlineMinFinished": 18,
+          "sideWallCenterlineMinBareStud": 19,
+          "kneeClearanceMinSubfloor": 27.625,
+          "rimMaxSubfloor": 34.625,
+          "wasteStubOutSubfloor": 19.125,
+          "supplyStopsSubfloor": 21.625
+        }
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "flushometer.alerts.0.code",
+          "op": "eq",
+          "value": "HARD_COLLISION"
+        },
+        {
+          "path": "flushometer.splitRearBarAdvisory",
+          "op": "truthy"
+        }
+      ]
+    },
+    {
+      "id": "adaplumbing-ada2010-carrier-offset-clear-02",
+      "label": "ADA 2010 Wall-Carrier WC + Mud-Set 1-1/2\" Wall + Flushometer Offset Past +24\" Clear",
+      "fn": "solveAdaPlumbing",
+      "input": {
+        "codeStandard": "ADA_2010",
+        "stallType": "wheelchair_60",
+        "sideWallSide": "right",
+        "wcType": "wall_carrier_flushometer",
+        "nominalRearRoughIn": 12,
+        "grabBarTopAFF": 33,
+        "finishes": {
+          "floorThickness": "1-1/4",
+          "sideWallThickness": "1-1/2",
+          "rearWallThickness": "1-1/2"
+        },
+        "flushometer": {
+          "offsetFromWC": 25,
+          "supplyStopHeightAFF": 24,
+          "valveTopHeightAFF": 35,
+          "valveHalfWidth": 0.5
+        },
+        "includeLavatory": true
+      },
+      "expected": {
+        "ok": true,
+        "standard": {
+          "id": "ADA_2010",
+          "wcCenterlineMin": 16,
+          "wcCenterlineMax": 18,
+          "lavatorySideMin": 15
+        },
+        "toilet": {
+          "sideWallSide": "right",
+          "centerlineFinished": {
+            "target": 18,
+            "isValid": true
+          },
+          "centerlineBareStud": {
+            "min": 17.5,
+            "max": 19.5,
+            "target": 19.5
+          },
+          "rearRoughIn": {
+            "isCarrier": true,
+            "nominalFinished": 0,
+            "bareRearStud": 1.5
+          },
+          "supplyStubOut": {
+            "applicable": true,
+            "finishedFromSideWall": 43,
+            "bareStudFromSideWall": 44.5,
+            "heightSubfloor": 25.25
+          },
+          "compartment": {
+            "clearWidthMin": 60,
+            "bareStudWidthMin": 61.5,
+            "clearDepthMin": 56,
+            "bareStudDepthMin": 57.5
+          }
+        },
+        "grabBars": {
+          "topHeightAFF": {
+            "target": 33,
+            "bottomTarget": 31.5,
+            "isValid": true
+          },
+          "topHeightSubfloor": {
+            "min": 34.25,
+            "max": 37.25,
+            "target": 34.25
+          },
+          "blockingEnvelopeSubfloor": {
+            "bottom": 31.25,
+            "top": 41.25
+          },
+          "rearBar": {
+            "finishedFromSideWall": [
+              6,
+              42
+            ],
+            "bareStudFromSideWall": [
+              7.5,
+              43.5
+            ]
+          },
+          "sideBar": {
+            "walls": [
+              "right"
+            ],
+            "startBareStudFromRear": 13.5,
+            "endBareStudFromRear": 55.5
+          }
+        },
+        "flushometer": {
+          "applicable": true,
+          "lateralEnvelopeFromWC": [
+            24.5,
+            25.5
+          ],
+          "rearBarHorizontalOverlap": false,
+          "collisionStatus": "CLEAR",
+          "hasHardCollision": false,
+          "has15InchClearanceAlert": false,
+          "hasOverheadWarning": false
+        },
+        "lavatory": {
+          "sideWallCenterlineMinFinished": 15,
+          "sideWallCenterlineRecommendedFinished": 18,
+          "sideWallCenterlineMinBareStud": 16.5,
+          "sideWallCenterlineRecommendedBareStud": 19.5
+        }
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "flushometer.alerts",
+          "op": "length",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "adaplumbing-icc-ambulatory-overhead-03",
+      "label": "ICC A117.1 Ambulatory 36\" Bare-Stud Back-Calc + 36\" Grab Bar + Overhead Sensor Warning",
+      "fn": "solveAdaPlumbing",
+      "input": {
+        "codeStandard": "ICC_A117_1",
+        "stallType": "ambulatory_36",
+        "wcType": "floor_flushometer",
+        "nominalRearRoughIn": 10,
+        "stallClearWidth": 38,
+        "ambulatoryWidthIsBareStud": true,
+        "includeRearBarInAmbulatory": true,
+        "grabBarTopAFF": 36,
+        "finishes": {
+          "floorThickness": 0.5,
+          "sideWallThickness": 1,
+          "rearWallThickness": 0.75
+        },
+        "flushometer": {
+          "offsetFromWC": 0,
+          "supplyStopHeightAFF": 38,
+          "valveTopHeightAFF": 42,
+          "sensorBoxBottomAFF": 40,
+          "sensorBoxTopAFF": 46
+        },
+        "includeLavatory": false
+      },
+      "expected": {
+        "ok": true,
+        "inputs": {
+          "stallClearWidth": 36
+        },
+        "standard": {
+          "id": "ICC_A117_1",
+          "wcCenterlineMin": 17,
+          "wcCenterlineMax": 19
+        },
+        "toilet": {
+          "ambulatoryDualWalls": true,
+          "centerlineFinished": {
+            "target": 18,
+            "isValid": true
+          },
+          "centerlineBareStud": {
+            "target": 19
+          },
+          "oppositeCenterlineFinished": 18,
+          "oppositeCenterlineBareStud": 19,
+          "rearRoughIn": {
+            "nominalFinished": 10,
+            "bareRearStud": 10.75
+          },
+          "compartment": {
+            "clearWidthMin": 35,
+            "bareStudWidthMin": 38,
+            "clearDepthMin": 60,
+            "bareStudDepthMin": 60.75
+          }
+        },
+        "grabBars": {
+          "topHeightAFF": {
+            "target": 36,
+            "bottomTarget": 34.5,
+            "isValid": true
+          },
+          "topHeightSubfloor": {
+            "target": 36.5
+          },
+          "blockingEnvelopeSubfloor": {
+            "bottom": 30.5,
+            "top": 40.5
+          },
+          "sideBar": {
+            "count": 2,
+            "walls": [
+              "left",
+              "right"
+            ],
+            "startBareStudFromRear": 12.75,
+            "endBareStudFromRear": 54.75
+          }
+        },
+        "flushometer": {
+          "applicable": true,
+          "rearBarHorizontalOverlap": true,
+          "collisionStatus": "OVERHEAD_CLEARANCE_WARNING",
+          "hasHardCollision": false,
+          "has15InchClearanceAlert": false,
+          "hasOverheadWarning": true
+        },
+        "lavatory": {
+          "included": false
+        }
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "grabBars.verticalBarNote",
+          "op": "includes",
+          "value": "ICC A117.1"
+        },
+        {
+          "path": "flushometer.alerts.0.code",
+          "op": "eq",
+          "value": "OVERHEAD_CLEARANCE_WARNING"
+        }
+      ]
+    },
+    {
+      "id": "adaplumbing-15in-clearance-clash-04",
+      "label": "ADA 2010 5/8\" Drywall + Flushometer Enters 1-1/2\" Lower Grab-Bar Clearance Zone",
+      "fn": "solveAdaPlumbing",
+      "input": {
+        "codeStandard": "ADA_2010",
+        "stallType": "wheelchair_60",
+        "sideWallSide": "left",
+        "wcType": "floor_flushometer",
+        "nominalRearRoughIn": 12,
+        "wcCenterlineOverride": "16-1/2",
+        "grabBarTopAFF": 34.5,
+        "finishes": {
+          "floorThickness": 0.25,
+          "sideWallThickness": 0.625,
+          "rearWallThickness": 0.625
+        },
+        "flushometer": {
+          "offsetFromWC": 2,
+          "supplyStopHeightAFF": 22,
+          "valveTopHeightAFF": 32.5,
+          "valveHalfWidth": 0.5
+        },
+        "includeLavatory": true
+      },
+      "expected": {
+        "ok": true,
+        "toilet": {
+          "centerlineFinished": {
+            "target": 16.5,
+            "isValid": true
+          },
+          "centerlineBareStud": {
+            "target": 17.125
+          },
+          "rearRoughIn": {
+            "bareRearStud": 12.625
+          },
+          "supplyStubOut": {
+            "finishedFromSideWall": 18.5,
+            "bareStudFromSideWall": 19.125,
+            "heightSubfloor": 22.25
+          }
+        },
+        "grabBars": {
+          "topHeightAFF": {
+            "target": 34.5,
+            "bottomTarget": 33,
+            "isValid": true
+          },
+          "blockingEnvelopeSubfloor": {
+            "bottom": 30.25,
+            "top": 40.25
+          },
+          "rearBar": {
+            "finishedFromSideWall": [
+              4.5,
+              40.5
+            ],
+            "bareStudFromSideWall": [
+              5.125,
+              41.125
+            ]
+          }
+        },
+        "flushometer": {
+          "applicable": true,
+          "rearBarHorizontalOverlap": true,
+          "collisionStatus": "HARD_COLLISION",
+          "hasHardCollision": true,
+          "has15InchClearanceAlert": true,
+          "hasOverheadWarning": false,
+          "zones": {
+            "physicalBarAFF": [
+              33,
+              34.5
+            ],
+            "lowerClearanceZoneAFF": [
+              31.5,
+              33
+            ],
+            "hardCollisionZoneAFF": [
+              31.5,
+              36.5
+            ]
+          }
+        }
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 0
+        },
+        {
+          "path": "flushometer.alerts",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "flushometer.alerts.0.message",
+          "op": "includes",
+          "value": "1-1/2\" lower clearance"
+        }
+      ]
+    },
+    {
+      "id": "adaplumbing-cbc11b-invalid-bounds-05",
+      "label": "CBC 11B Tightened WC Centerline + Out-of-Band Grab Bar Error Detection (Floor Tank)",
+      "fn": "solveAdaPlumbing",
+      "input": {
+        "codeStandard": "CBC_11B",
+        "stallType": "wheelchair_60",
+        "sideWallSide": "left",
+        "wcType": "floor_tank",
+        "nominalRearRoughIn": 12,
+        "wcCenterlineOverride": 16.25,
+        "grabBarTopAFF": 36.5,
+        "finishes": {
+          "floorThickness": 0.5,
+          "sideWallThickness": 0.75,
+          "rearWallThickness": 0.75
+        },
+        "includeLavatory": true
+      },
+      "expected": {
+        "ok": false,
+        "toilet": {
+          "centerlineFinished": {
+            "min": 17,
+            "max": 18,
+            "target": 16.25,
+            "isValid": false
+          }
+        },
+        "grabBars": {
+          "topHeightAFF": {
+            "min": 33,
+            "max": 36,
+            "target": 36.5,
+            "isValid": false
+          }
+        },
+        "flushometer": {
+          "applicable": false,
+          "collisionStatus": "NOT_APPLICABLE",
+          "hasHardCollision": false
+        }
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 2
+        },
+        {
+          "path": "errors.0.code",
+          "op": "eq",
+          "value": "WC_CENTERLINE_OUT_OF_RANGE"
+        },
+        {
+          "path": "errors.1.code",
+          "op": "eq",
+          "value": "GRAB_BAR_HEIGHT_OUT_OF_RANGE"
+        }
+      ]
+    },
+    {
+      "id": "adaplumbing-icc-tp-stud-06",
+      "label": "ICC A117.1 18\" Vertical Grab Bar, 24\" OC Studs, TP Dispenser Clearance Conflict & Multi-Code Matrix",
+      "fn": "solveAdaPlumbing",
+      "input": {
+        "codeStandard": "ICC_A117_1",
+        "wcCenterlineOverride": 16.5,
+        "grabBarTopAFF": 33.5,
+        "studSpacingIn": 24,
+        "finishes": {
+          "floorThickness": 0.5,
+          "sideWallThickness": 1,
+          "rearWallThickness": 0.75
+        },
+        "tpDispenser": {
+          "enabled": true,
+          "mountingType": "surface",
+          "frontOfBowlIn": 8,
+          "topAFF": 31.5,
+          "bottomAFF": 19.5
+        }
+      },
+      "expected": {
+        "ok": true,
+        "grabBars": {
+          "verticalBar": {
+            "required": true,
+            "included": true,
+            "bottomSubfloor": 40.5,
+            "topSubfloor": 58.5,
+            "fromRearBareStud": 40.75
+          },
+          "studLayout": {
+            "studSpacingIn": 24,
+            "continuousBackingSubfloor": [
+              30.5,
+              42.5
+            ]
+          }
+        },
+        "tpDispenser": {
+          "hasClearanceConflict": true
+        }
+      },
+      "assertions": [
+        {
+          "path": "tpDispenser.alerts.0.code",
+          "op": "eq",
+          "value": "TP_GRAB_BAR_CLEARANCE_CONFLICT"
+        },
+        {
+          "path": "codeComparison.0.overallPass",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "codeComparison.2.overallPass",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

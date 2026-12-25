@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you reference these benchmark vectors or domain edge cases, please cite this dataset."
+title: "BriskToolkit Open Reproducible Benchmarks"
+type: dataset
+authors:
+  - name: "BriskToolkit"
+    website: "https://brisktoolkit.com/"
+    email: "hello@brisktoolkit.com"
+version: "1.0.0"
+date-released: "2026-12-25"
+license: "CC0-1.0"
+url: "https://brisktoolkit.com/benchmarks"
+repository-code: "https://github.com/punnk/brisktoolkit-benchmarks"

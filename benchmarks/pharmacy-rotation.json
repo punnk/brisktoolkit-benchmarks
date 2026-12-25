@@ -1,0 +1,690 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "pharmacy-rotation",
+  "toolId": "2-13",
+  "slug": "pharmacy-rotation",
+  "name": "Pharmacy Hourly Station Rotation & Meal-Break Sign Maker",
+  "entrypoint": "solveStationRotation",
+  "methodology": "Assigns overlapping technician shifts across 60-minute or 120-minute station blocks in Retail 5-Station or No-Drive-Thru Grocery/Clinic mode. Balances station fairness scores, enforces consecutive high-stress caps (Drive-Thru / Register), honors trainee/station exclusions, blocks PHI patterns client-side, and generates meal-break cutoff signs.",
+  "limitations": "Zero-PHI administrative station scheduler only; does not track state technician-to-pharmacist supervision ratios or prescription queue volume spikes.",
+  "disclaimer": "Zero server upload; strictly no prescription numbers, patient names, drug names, or clinical dosing data; scheduling & signage aid only.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "US Dept. of Labor FLSA Breaks & Meal Periods",
+      "url": "https://www.dol.gov/general/topic/workhours/breaks"
+    },
+    {
+      "label": "NIOSH Work Schedules & Shift Work",
+      "url": "https://www.cdc.gov/niosh/topics/workschedules/"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "pharmacy-rotation-edge-01",
+      "description": "6-tech 1h rotation with Drive-Thru trainee exclusion (LM), 13:30-14:00 meal-closure split, staggered breaks, and 0 consecutive Drive-Thru shifts",
+      "fn": "solveStationRotation",
+      "input": {
+        "pharmacyName": "Community Care Pharmacy",
+        "storeNumber": "104",
+        "cadenceMinutes": 60,
+        "maxConsecutiveHighStress": 1,
+        "mealBreak": {
+          "enabled": true,
+          "start": "13:30",
+          "end": "14:00"
+        },
+        "staggerTechBreaks": true,
+        "combineRegisterDriveThru": false,
+        "staff": [
+          {
+            "initials": "AB",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "CD",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "EF",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "GH",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "JK",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "LM",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": [
+              "Drive-Thru"
+            ]
+          },
+          {
+            "initials": "RPh NP",
+            "role": "Pharmacist",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "coverageGaps": [],
+        "constraintViolations": [],
+        "closureSign": {
+          "enabled": true,
+          "closedLabel": "Closed: 1:30 PM – 2:00 PM",
+          "closedLabel24": "13:30–14:00",
+          "reopenTime12": "2:00 PM",
+          "reopenTime24": "14:00"
+        },
+        "metadata": {
+          "cadenceMinutes": 60,
+          "maxConsecutiveHighStress": 1
+        }
+      },
+      "assertions": [
+        {
+          "path": "slots",
+          "op": "length",
+          "value": 9
+        },
+        {
+          "path": "slots.4.timeLabel24",
+          "op": "eq",
+          "value": "13:00–13:30"
+        },
+        {
+          "path": "slots.4.durationMinutes",
+          "op": "eq",
+          "value": 30
+        },
+        {
+          "path": "slots.4.isClosure",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "slots.5.timeLabel24",
+          "op": "eq",
+          "value": "13:30–14:00"
+        },
+        {
+          "path": "slots.5.durationMinutes",
+          "op": "eq",
+          "value": 30
+        },
+        {
+          "path": "slots.5.isClosure",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "slots.5.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "CLOSED"
+        },
+        {
+          "path": "slots.6.timeLabel24",
+          "op": "eq",
+          "value": "14:00–15:00"
+        },
+        {
+          "path": "slots.0.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "AB"
+        },
+        {
+          "path": "slots.1.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "EF"
+        },
+        {
+          "path": "slots.2.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "JK"
+        },
+        {
+          "path": "slots.3.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "GH"
+        },
+        {
+          "path": "slots.4.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "CD"
+        },
+        {
+          "path": "slots.6.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "JK"
+        },
+        {
+          "path": "slots.7.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "CD"
+        },
+        {
+          "path": "slots.8.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "AB"
+        },
+        {
+          "path": "techBreaks",
+          "op": "length",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-rotation-cadence-2h-01",
+      "description": "6-tech 2h cadence fairness rotation (08:00-18:00) verified via analyzeRotationTelemetry",
+      "setup": {
+        "fn": "solveStationRotation",
+        "input": {
+          "pharmacyName": "Community Care Pharmacy",
+          "storeNumber": "202",
+          "cadenceMinutes": 120,
+          "maxConsecutiveHighStress": 1,
+          "mealBreak": {
+            "enabled": true,
+            "start": "13:30",
+            "end": "14:00"
+          },
+          "staggerTechBreaks": true,
+          "combineRegisterDriveThru": false,
+          "staff": [
+            {
+              "initials": "AB",
+              "role": "Tech",
+              "start": "08:00",
+              "end": "18:00",
+              "excludedStations": []
+            },
+            {
+              "initials": "CD",
+              "role": "Tech",
+              "start": "08:00",
+              "end": "18:00",
+              "excludedStations": []
+            },
+            {
+              "initials": "EF",
+              "role": "Tech",
+              "start": "08:00",
+              "end": "18:00",
+              "excludedStations": []
+            },
+            {
+              "initials": "GH",
+              "role": "Tech",
+              "start": "08:00",
+              "end": "18:00",
+              "excludedStations": []
+            },
+            {
+              "initials": "JK",
+              "role": "Tech",
+              "start": "08:00",
+              "end": "18:00",
+              "excludedStations": []
+            },
+            {
+              "initials": "LM",
+              "role": "Tech",
+              "start": "08:00",
+              "end": "18:00",
+              "excludedStations": []
+            },
+            {
+              "initials": "RPh PQ",
+              "role": "Pharmacist",
+              "start": "08:00",
+              "end": "18:00",
+              "excludedStations": []
+            }
+          ]
+        }
+      },
+      "fn": "analyzeRotationTelemetry",
+      "expected": {
+        "ok": true,
+        "auraStatus": "ok",
+        "statusLabel": "BALANCED ROTATION",
+        "openSlotCount": 5,
+        "understaffedSlotCount": 0,
+        "unstaffedStationCount": 0,
+        "driveThruStreaks": [],
+        "constraintViolationCount": 0,
+        "fairness": {
+          "hsMin": 2,
+          "hsMax": 4,
+          "hsSpread": 2,
+          "isBalanced": true
+        }
+      }
+    },
+    {
+      "id": "pharmacy-rotation-drivethru-avoidance-01",
+      "description": "Consecutive Drive-Thru avoidance across 4h 1h-cadence shift with two techs excluded from Drive-Thru",
+      "fn": "solveStationRotation",
+      "input": {
+        "pharmacyName": "Community Care Pharmacy",
+        "storeNumber": "305",
+        "cadenceMinutes": 60,
+        "maxConsecutiveHighStress": 1,
+        "mealBreak": {
+          "enabled": false
+        },
+        "staggerTechBreaks": false,
+        "combineRegisterDriveThru": false,
+        "staff": [
+          {
+            "initials": "AB",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "13:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "CD",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "13:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "EF",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "13:00",
+            "excludedStations": [
+              "Drive-Thru"
+            ]
+          },
+          {
+            "initials": "GH",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "13:00",
+            "excludedStations": [
+              "Drive-Thru"
+            ]
+          },
+          {
+            "initials": "JK",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "13:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "RPh RS",
+            "role": "Pharmacist",
+            "start": "09:00",
+            "end": "13:00",
+            "excludedStations": []
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "coverageGaps": [],
+        "constraintViolations": []
+      },
+      "assertions": [
+        {
+          "path": "slots",
+          "op": "length",
+          "value": 4
+        },
+        {
+          "path": "slots.0.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "AB"
+        },
+        {
+          "path": "slots.1.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "JK"
+        },
+        {
+          "path": "slots.2.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "CD"
+        },
+        {
+          "path": "slots.3.assignments.Drive-Thru",
+          "op": "eq",
+          "value": "AB"
+        },
+        {
+          "path": "staffSummaries.2.stationMinutes.Drive-Thru",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "staffSummaries.3.stationMinutes.Drive-Thru",
+          "op": "eq",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-rotation-meal-split-01",
+      "description": "13:30-14:00 meal-closure split across a 2h cadence boundary (12:00-14:00 splits into 12:00-13:30 open and 13:30-14:00 closed)",
+      "fn": "solveStationRotation",
+      "input": {
+        "pharmacyName": "Community Care Pharmacy",
+        "storeNumber": "408",
+        "cadenceMinutes": 120,
+        "maxConsecutiveHighStress": 1,
+        "mealBreak": {
+          "enabled": true,
+          "start": "13:30",
+          "end": "14:00"
+        },
+        "staggerTechBreaks": true,
+        "combineRegisterDriveThru": false,
+        "staff": [
+          {
+            "initials": "AB",
+            "role": "Tech",
+            "start": "10:00",
+            "end": "16:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "CD",
+            "role": "Tech",
+            "start": "10:00",
+            "end": "16:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "EF",
+            "role": "Tech",
+            "start": "10:00",
+            "end": "16:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "GH",
+            "role": "Tech",
+            "start": "10:00",
+            "end": "16:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "JK",
+            "role": "Tech",
+            "start": "10:00",
+            "end": "16:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "RPh TU",
+            "role": "Pharmacist",
+            "start": "10:00",
+            "end": "16:00",
+            "excludedStations": []
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "coverageGaps": [],
+        "closureSign": {
+          "enabled": true,
+          "headerStoreLabel": "Community Care Pharmacy · Store #408",
+          "closedLabel": "Closed: 1:30 PM – 2:00 PM",
+          "closedLabel24": "13:30–14:00",
+          "durationMinutes": 30,
+          "reopenTime12": "2:00 PM",
+          "reopenTime24": "14:00",
+          "reopenBanner": "REOPENING AT 2:00 PM"
+        }
+      },
+      "assertions": [
+        {
+          "path": "slots",
+          "op": "length",
+          "value": 4
+        },
+        {
+          "path": "slots.0.timeLabel24",
+          "op": "eq",
+          "value": "10:00–12:00"
+        },
+        {
+          "path": "slots.0.durationMinutes",
+          "op": "eq",
+          "value": 120
+        },
+        {
+          "path": "slots.0.isClosure",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "slots.1.timeLabel24",
+          "op": "eq",
+          "value": "12:00–13:30"
+        },
+        {
+          "path": "slots.1.durationMinutes",
+          "op": "eq",
+          "value": 90
+        },
+        {
+          "path": "slots.1.isClosure",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "path": "slots.2.timeLabel24",
+          "op": "eq",
+          "value": "13:30–14:00"
+        },
+        {
+          "path": "slots.2.durationMinutes",
+          "op": "eq",
+          "value": 30
+        },
+        {
+          "path": "slots.2.isClosure",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "slots.2.status",
+          "op": "eq",
+          "value": "CLOSED — PHARMACIST MEAL BREAK"
+        },
+        {
+          "path": "slots.2.assignments.Register / Will-Call",
+          "op": "eq",
+          "value": "CLOSED"
+        },
+        {
+          "path": "slots.3.timeLabel24",
+          "op": "eq",
+          "value": "14:00–16:00"
+        },
+        {
+          "path": "slots.3.durationMinutes",
+          "op": "eq",
+          "value": 120
+        },
+        {
+          "path": "slots.3.isClosure",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-rotation-phi-block-01",
+      "description": "validatePharmacyInputs blocks synthetic Rx# and patient/numeric ID markers while keeping anonymous staff initials",
+      "fn": "validatePharmacyInputs",
+      "input": {
+        "pharmacyName": "Community Care Pharmacy",
+        "storeNumber": "510",
+        "notes": "Rx #0000 patient id 000000",
+        "staff": [
+          {
+            "initials": "AB",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "CD",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "valid": false,
+        "blockedFields": [
+          "Notes"
+        ]
+      },
+      "assertions": [
+        {
+          "path": "errors",
+          "op": "length",
+          "value": 4
+        },
+        {
+          "path": "blockedFields",
+          "op": "includes",
+          "value": "Notes"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy-rotation-grocery-cutoff-06",
+      "description": "No-Drive-Thru Grocery/Clinic 4-station layout with 5-minute Drive-Thru cutoff metadata and closer Production/Fill fairness",
+      "fn": "solveStationRotation",
+      "input": {
+        "pharmacyName": "Market Street Clinic Pharmacy",
+        "storeNumber": "612",
+        "cadenceMinutes": 120,
+        "maxConsecutiveHighStress": 1,
+        "stations": [
+          "Drop-Off / Intake",
+          "Data Entry / Resolution",
+          "Production / Fill",
+          "Register / Will-Call"
+        ],
+        "mealBreak": {
+          "enabled": true,
+          "start": "13:30",
+          "end": "14:00"
+        },
+        "staggerTechBreaks": true,
+        "combineRegisterDriveThru": false,
+        "staff": [
+          {
+            "initials": "AB",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "CD",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "EF",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "GH",
+            "role": "Tech",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "MN",
+            "role": "Tech",
+            "start": "13:00",
+            "end": "17:00",
+            "excludedStations": []
+          },
+          {
+            "initials": "RPh KL",
+            "role": "Pharmacist",
+            "start": "09:00",
+            "end": "17:00",
+            "excludedStations": []
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "coverageGaps": [],
+        "closureSign": {
+          "enabled": true,
+          "cutoffTime12": "1:25 PM",
+          "reopenTime12": "2:00 PM"
+        }
+      },
+      "assertions": [
+        {
+          "path": "stations",
+          "op": "length",
+          "value": 4
+        },
+        {
+          "path": "closureSign.headline",
+          "op": "includes",
+          "value": "PHARMACIST MEAL BREAK"
+        },
+        {
+          "path": "staffSummaries.4.totalHours",
+          "op": "eq",
+          "value": 3.5
+        }
+      ]
+    }
+  ]
+}

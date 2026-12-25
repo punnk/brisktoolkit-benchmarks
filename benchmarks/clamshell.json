@@ -1,0 +1,1030 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "clamshell",
+  "toolId": "2-04",
+  "slug": "clamshell",
+  "name": "Clamshell & Drop-Spine Bookbinding Box Calculator",
+  "entrypoint": "calculateClamshell",
+  "methodology": "Computes 14-piece stepped inner tray, three-walled outer tray, and drop-spine outer case board dimensions plus buckram/liner turn-in cuts from book H x W x D, board caliper, cloth thickness, and cloth-stack hinge allowance ((hingeClothLayers * clothT) + 1.5 * boardThickness). Nests cut pieces onto Davey 32x40 in, Eska A1, or B1 sheets with spine-parallel grain alignment.",
+  "limitations": "Assumes square book blocks and uniform millboard/buckram thickness; does not model curved spine rounding, extreme warp recovery, or adhesive moisture expansion.",
+  "disclaimer": "Verify cloth thickness and board stiffness with a scrap-board test joint before cutting archival millboard or buckram.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "Library of Congress Book Care & Enclosures",
+      "url": "https://www.loc.gov/preservation/care/books.html"
+    },
+    {
+      "label": "NEDCC Storage Enclosures for Books",
+      "url": "https://www.nedcc.org/free-resources/preservation-leaflets/4.-storage-and-handling/4.4-storage-enclosures-for-books-and-artifacts-on-paper"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "clamshell-edge-01",
+      "label": "Quarto Double-Wall + 0.50 mm Heavy Buckram (305 x 235 x 40 mm)",
+      "fn": "calculateClamshell",
+      "input": {
+        "units": "mm",
+        "mode": "double_wall",
+        "L": 305,
+        "W": 235,
+        "T": 40,
+        "B": 2.5,
+        "E_side": 1.5,
+        "E_height": 1.5,
+        "E_nest": 0.75,
+        "clothT": 0.5,
+        "linerT": 0.15,
+        "hingeClothLayers": 3,
+        "turnIn": 18,
+        "overhang": 5
+      },
+      "expected": {
+        "ok": true,
+        "units": "mm",
+        "mode": "double_wall",
+        "warnings": [],
+        "collisions": [],
+        "summary": {
+          "totalPieces": 14,
+          "boardPieces": 12,
+          "clothPieces": 2,
+          "totalBoardAreaMm2": 419722,
+          "totalClothAreaMm2": 380201.6
+        },
+        "geometry": {
+          "L_in_mm": 308.3,
+          "W_in_mm": 236.8,
+          "H_in_mm": 41.8,
+          "L_inner_ext_mm": 314.3,
+          "W_inner_ext_mm": 242.8,
+          "H_inner_ext_mm": 44.8,
+          "L_outer_in_mm": 315.35,
+          "W_outer_in_mm": 243.7,
+          "H_outer_wall_mm": 44.95,
+          "Case_L_mm": 330.35,
+          "Case_W_mm": 251.2,
+          "DropSpine_W_mm": 50.95,
+          "hingeGapMm": 5.25,
+          "hingeGapBreakdown": {
+            "clothLayers": 3,
+            "clothT": 0.5,
+            "clothComponentMm": 1.5,
+            "boardMultiplier": 1.5,
+            "boardThickness": 2.5,
+            "boardComponentMm": 3.75,
+            "totalMm": 5.25
+          },
+          "doubleWall": {
+            "mode": "double_wall",
+            "isDoubleWall": true,
+            "dropSpineBoardMultiplier": 2,
+            "singleWallDropSpineHeightMm": 48.45,
+            "doubleWallDropSpineHeightMm": 50.95,
+            "dropSpineDeltaMm": 2.5,
+            "outerOverInnerBoardLMm": 2.05,
+            "reinforcedSpineThicknessMm": 5
+          }
+        },
+        "pieces": [
+          {
+            "index": 1,
+            "id": "inner_base",
+            "material": "board",
+            "lengthMm": 313.3,
+            "widthMm": 241.8,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Spine"
+          },
+          {
+            "index": 2,
+            "id": "inner_head_wall",
+            "material": "board",
+            "lengthMm": 236.8,
+            "widthMm": 41.8,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Length"
+          },
+          {
+            "index": 3,
+            "id": "inner_tail_wall",
+            "material": "board",
+            "lengthMm": 236.8,
+            "widthMm": 41.8,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Length"
+          },
+          {
+            "index": 4,
+            "id": "inner_fore_edge_wall",
+            "material": "board",
+            "lengthMm": 313.3,
+            "widthMm": 41.8,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Spine"
+          },
+          {
+            "index": 5,
+            "id": "inner_spine_wall",
+            "material": "board",
+            "lengthMm": 313.3,
+            "widthMm": 41.8,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Spine"
+          },
+          {
+            "index": 6,
+            "id": "outer_base",
+            "material": "board",
+            "lengthMm": 320.35,
+            "widthMm": 246.2,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Spine"
+          },
+          {
+            "index": 7,
+            "id": "outer_head_wall",
+            "material": "board",
+            "lengthMm": 243.7,
+            "widthMm": 44.95,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Length"
+          },
+          {
+            "index": 8,
+            "id": "outer_tail_wall",
+            "material": "board",
+            "lengthMm": 243.7,
+            "widthMm": 44.95,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Length"
+          },
+          {
+            "index": 9,
+            "id": "outer_fore_edge_wall",
+            "material": "board",
+            "lengthMm": 320.35,
+            "widthMm": 44.95,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Spine"
+          },
+          {
+            "index": 10,
+            "id": "lower_case_board",
+            "material": "board",
+            "lengthMm": 330.35,
+            "widthMm": 251.2,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Spine"
+          },
+          {
+            "index": 11,
+            "id": "upper_case_board",
+            "material": "board",
+            "lengthMm": 330.35,
+            "widthMm": 251.2,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Spine"
+          },
+          {
+            "index": 12,
+            "id": "drop_spine_board",
+            "material": "board",
+            "lengthMm": 330.35,
+            "widthMm": 50.95,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Spine"
+          },
+          {
+            "index": 13,
+            "id": "outer_case_cloth",
+            "material": "cloth",
+            "lengthMm": 366.35,
+            "widthMm": 599.85,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Spine",
+            "cornerMiterMm": 14.25
+          },
+          {
+            "index": 14,
+            "id": "inner_tray_wrap_cloth",
+            "material": "cloth",
+            "lengthMm": 437.9,
+            "widthMm": 366.4,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "grainLabel": "Grain || Spine",
+            "cornerMiterMm": 62.3
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "pieces",
+          "op": "length",
+          "value": 14
+        },
+        {
+          "path": "linerSheets",
+          "op": "length",
+          "value": 3
+        },
+        {
+          "path": "pieces.12.scoreLines",
+          "op": "length",
+          "value": 8
+        },
+        {
+          "path": "pieces.13.scoreLines",
+          "op": "length",
+          "value": 8
+        },
+        {
+          "path": "pieces.5.lengthMm",
+          "op": "gt",
+          "value": 313.3
+        },
+        {
+          "path": "pieces.9.lengthMm",
+          "op": "gt",
+          "value": 320.35
+        }
+      ]
+    },
+    {
+      "id": "clamshell-single-octavo-02",
+      "label": "Octavo Single-Wall + 0.35 mm Archival Buckram + Auto Overhang (240 x 165 x 32 mm)",
+      "fn": "calculateClamshell",
+      "input": {
+        "units": "mm",
+        "mode": "single_wall",
+        "L": 240,
+        "W": 165,
+        "T": 32,
+        "B": 2,
+        "E_side": 1.5,
+        "E_height": 1.5,
+        "E_nest": 0.75,
+        "clothT": 0.35,
+        "linerT": 0.15,
+        "hingeClothLayers": 3,
+        "turnIn": 15
+      },
+      "expected": {
+        "ok": true,
+        "units": "mm",
+        "mode": "single_wall",
+        "warnings": [],
+        "collisions": [],
+        "summary": {
+          "totalPieces": 14,
+          "boardPieces": 12,
+          "clothPieces": 2,
+          "totalBoardAreaMm2": 239389.5,
+          "totalClothAreaMm2": 221327
+        },
+        "geometry": {
+          "L_in_mm": 243.3,
+          "W_in_mm": 166.8,
+          "H_in_mm": 33.8,
+          "L_inner_ext_mm": 248,
+          "W_inner_ext_mm": 171.5,
+          "H_inner_ext_mm": 36.15,
+          "L_outer_in_mm": 249.05,
+          "W_outer_in_mm": 172.4,
+          "H_outer_wall_mm": 36.3,
+          "Case_L_mm": 261.05,
+          "Case_W_mm": 178.4,
+          "DropSpine_W_mm": 39,
+          "overhang": 4,
+          "hingeGapMm": 4.05,
+          "hingeGapBreakdown": {
+            "clothLayers": 3,
+            "clothT": 0.35,
+            "clothComponentMm": 1.05,
+            "boardMultiplier": 1.5,
+            "boardThickness": 2,
+            "boardComponentMm": 3,
+            "totalMm": 4.05
+          },
+          "doubleWall": {
+            "mode": "single_wall",
+            "isDoubleWall": false,
+            "dropSpineBoardMultiplier": 1,
+            "singleWallDropSpineHeightMm": 39,
+            "doubleWallDropSpineHeightMm": 41,
+            "dropSpineDeltaMm": 2,
+            "outerOverInnerBoardLMm": 1.75,
+            "reinforcedSpineThicknessMm": 2
+          }
+        },
+        "pieces": [
+          {
+            "index": 1,
+            "id": "inner_base",
+            "lengthMm": 247.3,
+            "widthMm": 170.8,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 2,
+            "id": "inner_head_wall",
+            "lengthMm": 166.8,
+            "widthMm": 33.8,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 3,
+            "id": "inner_tail_wall",
+            "lengthMm": 166.8,
+            "widthMm": 33.8,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 4,
+            "id": "inner_fore_edge_wall",
+            "lengthMm": 247.3,
+            "widthMm": 33.8,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 5,
+            "id": "inner_spine_wall",
+            "lengthMm": 247.3,
+            "widthMm": 33.8,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 6,
+            "id": "outer_base",
+            "lengthMm": 253.05,
+            "widthMm": 174.4,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 7,
+            "id": "outer_head_wall",
+            "lengthMm": 172.4,
+            "widthMm": 36.3,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 8,
+            "id": "outer_tail_wall",
+            "lengthMm": 172.4,
+            "widthMm": 36.3,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 9,
+            "id": "outer_fore_edge_wall",
+            "lengthMm": 253.05,
+            "widthMm": 36.3,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 10,
+            "id": "lower_case_board",
+            "lengthMm": 261.05,
+            "widthMm": 178.4,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 11,
+            "id": "upper_case_board",
+            "lengthMm": 261.05,
+            "widthMm": 178.4,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 12,
+            "id": "drop_spine_board",
+            "lengthMm": 261.05,
+            "widthMm": 39,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 13,
+            "id": "outer_case_cloth",
+            "lengthMm": 291.05,
+            "widthMm": 433.9,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "cornerMiterMm": 12
+          },
+          {
+            "index": 14,
+            "id": "inner_tray_wrap_cloth",
+            "lengthMm": 348.9,
+            "widthMm": 272.4,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "cornerMiterMm": 50.8
+          }
+        ],
+        "linerSheets": [
+          {
+            "id": "inner_base_liner",
+            "lengthMm": 243.3,
+            "widthMm": 166.8,
+            "grainDirection": "PARALLEL_TO_SPINE"
+          },
+          {
+            "id": "outer_base_liner",
+            "lengthMm": 249.05,
+            "widthMm": 172.4,
+            "grainDirection": "PARALLEL_TO_SPINE"
+          },
+          {
+            "id": "spine_joint_liner",
+            "lengthMm": 253.05,
+            "widthMm": 77.1,
+            "grainDirection": "PARALLEL_TO_SPINE"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "pieces",
+          "op": "length",
+          "value": 14
+        },
+        {
+          "path": "geometry.DropSpine_W_mm",
+          "op": "lt",
+          "value": 41
+        }
+      ]
+    },
+    {
+      "id": "clamshell-imperial-duodecimo-03",
+      "label": "Imperial Fractional 12mo Single-Wall (7-1/8\" x 4-1/2\" x 7/8\", 2-Layer Hinge)",
+      "fn": "calculateClamshell",
+      "input": {
+        "units": "in",
+        "mode": "single_wall",
+        "L": "7-1/8",
+        "W": "4-1/2",
+        "T": "7/8",
+        "B": 0.08,
+        "E_side": "1/16",
+        "E_height": "1/16",
+        "E_nest": "1/32",
+        "clothT": 0.01,
+        "linerT": 0.006,
+        "hingeClothLayers": 2,
+        "turnIn": "5/8"
+      },
+      "expected": {
+        "ok": true,
+        "units": "in",
+        "mode": "single_wall",
+        "warnings": [],
+        "collisions": [],
+        "summary": {
+          "totalPieces": 14,
+          "boardPieces": 12,
+          "clothPieces": 2,
+          "totalBoardAreaMm2": 130620.2,
+          "totalClothAreaMm2": 131424.2
+        },
+        "geometry": {
+          "L_in": 7.262,
+          "W_in": 4.5745,
+          "H_in": 0.9495,
+          "L_outer_in": 7.4853,
+          "W_outer_in": 4.7918,
+          "H_outer_wall": 1.0455,
+          "Case_L": 7.9653,
+          "Case_W": 5.0318,
+          "DropSpine_W": 1.1455,
+          "hingeGap": 0.14,
+          "hingeGapMm": 3.556,
+          "overhang": 0.16,
+          "turnIn": 0.625,
+          "doubleWall": {
+            "mode": "single_wall",
+            "isDoubleWall": false,
+            "dropSpineBoardMultiplier": 1,
+            "singleWallDropSpineHeight": 1.1455,
+            "doubleWallDropSpineHeight": 1.2255,
+            "dropSpineDelta": 0.08
+          }
+        },
+        "pieces": [
+          {
+            "index": 1,
+            "id": "inner_base",
+            "lengthIn": 7.422,
+            "widthIn": 4.7345,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 2,
+            "id": "inner_head_wall",
+            "lengthIn": 4.5745,
+            "widthIn": 0.9495,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 3,
+            "id": "inner_tail_wall",
+            "lengthIn": 4.5745,
+            "widthIn": 0.9495,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 4,
+            "id": "inner_fore_edge_wall",
+            "lengthIn": 7.422,
+            "widthIn": 0.9495,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 5,
+            "id": "inner_spine_wall",
+            "lengthIn": 7.422,
+            "widthIn": 0.9495,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 6,
+            "id": "outer_base",
+            "lengthIn": 7.6453,
+            "widthIn": 4.8718,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 7,
+            "id": "outer_head_wall",
+            "lengthIn": 4.7918,
+            "widthIn": 1.0455,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 8,
+            "id": "outer_tail_wall",
+            "lengthIn": 4.7918,
+            "widthIn": 1.0455,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 9,
+            "id": "outer_fore_edge_wall",
+            "lengthIn": 7.6453,
+            "widthIn": 1.0455,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 10,
+            "id": "lower_case_board",
+            "lengthIn": 7.9653,
+            "widthIn": 5.0318,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 11,
+            "id": "upper_case_board",
+            "lengthIn": 7.9653,
+            "widthIn": 5.0318,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 12,
+            "id": "drop_spine_board",
+            "lengthIn": 7.9653,
+            "widthIn": 1.1455,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 13,
+            "id": "outer_case_cloth",
+            "lengthIn": 9.2153,
+            "widthIn": 12.739,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "cornerMiterMm": 12.83
+          },
+          {
+            "index": 14,
+            "id": "inner_tray_wrap_cloth",
+            "lengthIn": 10.731,
+            "widthIn": 8.0435,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "cornerMiterMm": 42.02
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "pieces",
+          "op": "length",
+          "value": 14
+        },
+        {
+          "path": "pieces.5.lengthIn",
+          "op": "gt",
+          "value": 7.422
+        },
+        {
+          "path": "pieces.9.lengthIn",
+          "op": "gt",
+          "value": 7.6453
+        }
+      ]
+    },
+    {
+      "id": "clamshell-hinge-liner-folio-04",
+      "label": "Folio Double-Wall + 4-Layer Buckram Cloth & Heavy 0.25 mm Liner Compensation (360 x 260 x 48 mm)",
+      "fn": "calculateClamshell",
+      "input": {
+        "units": "mm",
+        "mode": "double_wall",
+        "L": 360,
+        "W": 260,
+        "T": 48,
+        "B": 3,
+        "E_side": 2,
+        "E_height": 2,
+        "E_nest": 1,
+        "clothT": 0.5,
+        "linerT": 0.25,
+        "hingeClothLayers": 4,
+        "turnIn": 20,
+        "overhang": 6
+      },
+      "expected": {
+        "ok": true,
+        "units": "mm",
+        "mode": "double_wall",
+        "warnings": [],
+        "collisions": [],
+        "summary": {
+          "totalPieces": 14,
+          "boardPieces": 12,
+          "clothPieces": 2,
+          "totalBoardAreaMm2": 559813.9,
+          "totalClothAreaMm2": 505407.5
+        },
+        "geometry": {
+          "L_in_mm": 364.5,
+          "W_in_mm": 262.5,
+          "H_in_mm": 50.5,
+          "L_inner_ext_mm": 371.5,
+          "W_inner_ext_mm": 269.5,
+          "H_inner_ext_mm": 54,
+          "L_outer_in_mm": 373,
+          "W_outer_in_mm": 270.75,
+          "H_outer_wall_mm": 54.25,
+          "Case_L_mm": 391,
+          "Case_W_mm": 279.75,
+          "DropSpine_W_mm": 61.25,
+          "hingeGapMm": 6.5,
+          "hingeGapBreakdown": {
+            "clothLayers": 4,
+            "clothT": 0.5,
+            "clothComponentMm": 2,
+            "boardMultiplier": 1.5,
+            "boardThickness": 3,
+            "boardComponentMm": 4.5,
+            "totalMm": 6.5
+          },
+          "doubleWall": {
+            "mode": "double_wall",
+            "isDoubleWall": true,
+            "dropSpineBoardMultiplier": 2,
+            "singleWallDropSpineHeightMm": 58.25,
+            "doubleWallDropSpineHeightMm": 61.25,
+            "dropSpineDeltaMm": 3,
+            "trayNestingAllowanceL": 1.5,
+            "trayNestingAllowanceW": 1.25,
+            "outerOverInnerBoardLMm": 2.5,
+            "reinforcedSpineThicknessMm": 6
+          }
+        },
+        "pieces": [
+          {
+            "index": 1,
+            "id": "inner_base",
+            "lengthMm": 370.5,
+            "widthMm": 268.5,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 2,
+            "id": "inner_head_wall",
+            "lengthMm": 262.5,
+            "widthMm": 50.5,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 3,
+            "id": "inner_tail_wall",
+            "lengthMm": 262.5,
+            "widthMm": 50.5,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 4,
+            "id": "inner_fore_edge_wall",
+            "lengthMm": 370.5,
+            "widthMm": 50.5,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 5,
+            "id": "inner_spine_wall",
+            "lengthMm": 370.5,
+            "widthMm": 50.5,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 6,
+            "id": "outer_base",
+            "lengthMm": 379,
+            "widthMm": 273.75,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 7,
+            "id": "outer_head_wall",
+            "lengthMm": 270.75,
+            "widthMm": 54.25,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 8,
+            "id": "outer_tail_wall",
+            "lengthMm": 270.75,
+            "widthMm": 54.25,
+            "grainDirection": "LENGTHWISE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 9,
+            "id": "outer_fore_edge_wall",
+            "lengthMm": 379,
+            "widthMm": 54.25,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 10,
+            "id": "lower_case_board",
+            "lengthMm": 391,
+            "widthMm": 279.75,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 11,
+            "id": "upper_case_board",
+            "lengthMm": 391,
+            "widthMm": 279.75,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 12,
+            "id": "drop_spine_board",
+            "lengthMm": 391,
+            "widthMm": 61.25,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length"
+          },
+          {
+            "index": 13,
+            "id": "outer_case_cloth",
+            "lengthMm": 431,
+            "widthMm": 673.75,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "cornerMiterMm": 15.5
+          },
+          {
+            "index": 14,
+            "id": "inner_tray_wrap_cloth",
+            "lengthMm": 517.5,
+            "widthMm": 415.5,
+            "grainDirection": "PARALLEL_TO_SPINE",
+            "grainAxis": "length",
+            "cornerMiterMm": 73.5
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "path": "pieces",
+          "op": "length",
+          "value": 14
+        },
+        {
+          "path": "pieces.12.scoreLines.1.offsetMm",
+          "op": "eq",
+          "value": 299.75
+        },
+        {
+          "path": "pieces.12.scoreLines.2.offsetMm",
+          "op": "eq",
+          "value": 306.25
+        },
+        {
+          "path": "pieces.12.scoreLines.3.offsetMm",
+          "op": "eq",
+          "value": 367.5
+        },
+        {
+          "path": "pieces.12.scoreLines.4.offsetMm",
+          "op": "eq",
+          "value": 374
+        }
+      ]
+    },
+    {
+      "id": "clamshell-collision-guard-05",
+      "label": "Zero-Clearance Nesting Collision & Tight-Tolerance Warning Guard (180 x 115 x 22 mm)",
+      "fn": "calculateClamshell",
+      "input": {
+        "units": "mm",
+        "mode": "single_wall",
+        "L": 180,
+        "W": 115,
+        "T": 22,
+        "B": 2,
+        "E_side": 0.25,
+        "E_height": 0.25,
+        "E_nest": 0,
+        "clothT": 0,
+        "linerT": 0,
+        "hingeClothLayers": 1,
+        "turnIn": 5,
+        "overhang": 0
+      },
+      "expected": {
+        "ok": true,
+        "units": "mm",
+        "mode": "single_wall",
+        "summary": {
+          "totalPieces": 14,
+          "boardPieces": 12,
+          "clothPieces": 2
+        },
+        "geometry": {
+          "hingeGapMm": 3,
+          "DropSpine_W_mm": 26.25,
+          "Case_L_mm": 188.5,
+          "Case_W_mm": 121.25,
+          "doubleWall": {
+            "outerOverInnerBoardLMm": 0,
+            "dropSpineDeltaMm": 2
+          }
+        }
+      },
+      "assertions": [
+        {
+          "path": "pieces",
+          "op": "length",
+          "value": 14
+        },
+        {
+          "path": "collisions",
+          "op": "length",
+          "value": 1
+        },
+        {
+          "path": "collisions",
+          "op": "includes",
+          "value": "Zero nesting clearance (E_nest = clothT = linerT = 0); outer tray walls collide with inner tray."
+        },
+        {
+          "path": "warnings",
+          "op": "length",
+          "value": 7
+        },
+        {
+          "path": "pieces.0.grainDirection",
+          "op": "eq",
+          "value": "PARALLEL_TO_SPINE"
+        },
+        {
+          "path": "pieces.1.grainDirection",
+          "op": "eq",
+          "value": "LENGTHWISE"
+        },
+        {
+          "path": "pieces.2.grainDirection",
+          "op": "eq",
+          "value": "LENGTHWISE"
+        },
+        {
+          "path": "pieces.6.grainDirection",
+          "op": "eq",
+          "value": "LENGTHWISE"
+        },
+        {
+          "path": "pieces.7.grainDirection",
+          "op": "eq",
+          "value": "LENGTHWISE"
+        },
+        {
+          "path": "pieces.12.grainDirection",
+          "op": "eq",
+          "value": "PARALLEL_TO_SPINE"
+        },
+        {
+          "path": "pieces.13.grainDirection",
+          "op": "eq",
+          "value": "PARALLEL_TO_SPINE"
+        }
+      ]
+    },
+    {
+      "id": "clamshell-sheet-cloth-list-06",
+      "name": "Eska A1 Sheet Yield, Wall-Wrap Cloth & Wall Liner Cut List",
+      "fn": "calculateClamshell",
+      "input": {
+        "units": "mm",
+        "mode": "single_wall",
+        "L": 240,
+        "W": 165,
+        "T": 32,
+        "B": 2,
+        "clothT": 0.35,
+        "linerT": 0.15,
+        "sheetPreset": "eska_a1"
+      },
+      "expected": {
+        "ok": true,
+        "sheetYield": {
+          "sheetId": "eska_a1",
+          "sheetCount": 1,
+          "areaUtilizationPct": 47.9
+        }
+      },
+      "assertions": [
+        {
+          "path": "pieces",
+          "op": "length",
+          "value": 14
+        },
+        {
+          "path": "linerSheets",
+          "op": "length",
+          "value": 3
+        },
+        {
+          "path": "clothAndLinerCutList",
+          "op": "length",
+          "value": 9
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,842 @@
+{
+  "schema": "brisktoolkit-benchmark-suite-v1",
+  "tool": "knit-invert",
+  "toolId": "2-18",
+  "slug": "knit-invert",
+  "name": "Knitting Chart Flat-to-Round & Top-Down CYC Symbol Inverter",
+  "entrypoint": "flatToRound",
+  "methodology": "Transforms 2D Craft Yarn Council (CYC) stitch matrices between Flat and In-the-Round (reversing WS row reading order and flipping purl/knit and directional decreases without deleting even rows, plus optional selvedge trim) and between Bottom-Up and Top-Down (swapping k2tog/ssk, M1L/M1R, and C4F/C4B). Renders 1:1 and 5:7 aspect SVG/PDF charts and written instructions.",
+  "limitations": "Designed for rectangular motif repeats and stitch panels; shaped garments with short rows or complex variable stitch-count lace require manual edge verification.",
+  "disclaimer": "Zero server upload; intended for user-authored stitch repeats/motifs only — do not upload or redistribute copyrighted third-party commercial pattern PDFs.",
+  "license": "CC0-1.0",
+  "dateModified": "2026-12-25",
+  "citations": [
+    {
+      "label": "Craft Yarn Council Knit Chart Symbols",
+      "url": "https://www.craftyarncouncil.com/standards/knit-chart-symbols"
+    },
+    {
+      "label": "W3C SVG 2 Specification",
+      "url": "https://www.w3.org/TR/SVG2/"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "knit-invert-edge-01",
+      "label": "Lace leaf + 2/2 braided cable involution & WS-worked round-trip",
+      "fn": "flatToRound",
+      "setup": {
+        "fn": "parseWrittenRows",
+        "args": [
+          "Row 1 (RS): k1, p1, yo, ssk, k3, k2tog, yo, p1, C4F, p1, k1\nRow 2 (WS): k1, p1, k4, p1, k7, p1, k1\nRow 3 (RS): k1, p1, k1, yo, ssk, k1, k2tog, yo, k1, p1, k4, p1, k1\nRow 4 (WS): k1, p1, k4, p1, k7, p1, k1\nRow 5 (RS): k1, p1, k2, yo, cdd, yo, k2, p1, C4B, p1, k1\nRow 6 (WS): k1, p1, k4, p1, k7, p1, k1",
+          {
+            "wsWorkedNotation": "worked"
+          }
+        ]
+      },
+      "args": [],
+      "expected": [
+        [
+          "k",
+          "p",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "p",
+          "k",
+          "k",
+          "k",
+          "k",
+          "p",
+          "k"
+        ],
+        [
+          "k",
+          "p",
+          "C4B",
+          "C4B",
+          "C4B",
+          "C4B",
+          "p",
+          "k",
+          "k",
+          "yo",
+          "cdd",
+          "yo",
+          "k",
+          "k",
+          "p",
+          "k"
+        ],
+        [
+          "k",
+          "p",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "p",
+          "k",
+          "k",
+          "k",
+          "k",
+          "p",
+          "k"
+        ],
+        [
+          "k",
+          "p",
+          "k",
+          "k",
+          "k",
+          "k",
+          "p",
+          "k",
+          "yo",
+          "k2tog",
+          "k",
+          "ssk",
+          "yo",
+          "k",
+          "p",
+          "k"
+        ],
+        [
+          "k",
+          "p",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "p",
+          "k",
+          "k",
+          "k",
+          "k",
+          "p",
+          "k"
+        ],
+        [
+          "k",
+          "p",
+          "C4F",
+          "C4F",
+          "C4F",
+          "C4F",
+          "p",
+          "yo",
+          "k2tog",
+          "k",
+          "k",
+          "k",
+          "ssk",
+          "yo",
+          "p",
+          "k"
+        ]
+      ],
+      "assertions": [
+        {
+          "path": "length",
+          "op": "eq",
+          "value": 6
+        },
+        {
+          "path": "0.length",
+          "op": "eq",
+          "value": 16
+        },
+        {
+          "path": "5",
+          "op": "includes",
+          "value": "C4F"
+        },
+        {
+          "path": "1",
+          "op": "includes",
+          "value": "C4B"
+        },
+        {
+          "path": "5",
+          "op": "includes",
+          "value": "k2tog"
+        },
+        {
+          "path": "5",
+          "op": "includes",
+          "value": "ssk"
+        }
+      ]
+    },
+    {
+      "id": "knit-invert-involution-02",
+      "label": "2D CYC Flat <-> Round involution roundToFlat(flatToRound(G)) === G with 4-col and 6-col cables",
+      "fn": "roundToFlat",
+      "setup": {
+        "fn": "flatToRound",
+        "args": [
+          [
+            [
+              "k",
+              "C6Bp",
+              "C6Bp",
+              "C6Bp",
+              "C6Bp",
+              "C6Bp",
+              "C6Bp",
+              "p",
+              "p2tog",
+              "yo",
+              "ssp",
+              "C4Fp",
+              "C4Fp",
+              "C4Fp",
+              "C4Fp",
+              "no_stitch"
+            ],
+            [
+              "k",
+              "C6F",
+              "C6F",
+              "C6F",
+              "C6F",
+              "C6F",
+              "C6F",
+              "p",
+              "M1L",
+              "k",
+              "M1R",
+              "C4B",
+              "C4B",
+              "C4B",
+              "C4B",
+              "k"
+            ],
+            [
+              "p",
+              "C6Fp",
+              "C6Fp",
+              "C6Fp",
+              "C6Fp",
+              "C6Fp",
+              "C6Fp",
+              "k",
+              "k2tog",
+              "cdd",
+              "ssk",
+              "C4Bp",
+              "C4Bp",
+              "C4Bp",
+              "C4Bp",
+              "p"
+            ],
+            [
+              "k",
+              "C6B",
+              "C6B",
+              "C6B",
+              "C6B",
+              "C6B",
+              "C6B",
+              "p",
+              "yo",
+              "ssk",
+              "k2tog",
+              "C4F",
+              "C4F",
+              "C4F",
+              "C4F",
+              "yo"
+            ]
+          ]
+        ]
+      },
+      "args": [],
+      "expected": [
+        [
+          "k",
+          "C6Bp",
+          "C6Bp",
+          "C6Bp",
+          "C6Bp",
+          "C6Bp",
+          "C6Bp",
+          "p",
+          "p2tog",
+          "yo",
+          "ssp",
+          "C4Fp",
+          "C4Fp",
+          "C4Fp",
+          "C4Fp",
+          "no_stitch"
+        ],
+        [
+          "k",
+          "C6F",
+          "C6F",
+          "C6F",
+          "C6F",
+          "C6F",
+          "C6F",
+          "p",
+          "M1L",
+          "k",
+          "M1R",
+          "C4B",
+          "C4B",
+          "C4B",
+          "C4B",
+          "k"
+        ],
+        [
+          "p",
+          "C6Fp",
+          "C6Fp",
+          "C6Fp",
+          "C6Fp",
+          "C6Fp",
+          "C6Fp",
+          "k",
+          "k2tog",
+          "cdd",
+          "ssk",
+          "C4Bp",
+          "C4Bp",
+          "C4Bp",
+          "C4Bp",
+          "p"
+        ],
+        [
+          "k",
+          "C6B",
+          "C6B",
+          "C6B",
+          "C6B",
+          "C6B",
+          "C6B",
+          "p",
+          "yo",
+          "ssk",
+          "k2tog",
+          "C4F",
+          "C4F",
+          "C4F",
+          "C4F",
+          "yo"
+        ]
+      ],
+      "assertions": [
+        {
+          "path": "length",
+          "op": "eq",
+          "value": 4
+        },
+        {
+          "path": "0.length",
+          "op": "eq",
+          "value": 16
+        },
+        {
+          "path": "0",
+          "op": "includes",
+          "value": "C6Bp"
+        },
+        {
+          "path": "0",
+          "op": "includes",
+          "value": "C4Fp"
+        },
+        {
+          "path": "0",
+          "op": "includes",
+          "value": "no_stitch"
+        },
+        {
+          "path": "3",
+          "op": "includes",
+          "value": "C6B"
+        },
+        {
+          "path": "3",
+          "op": "includes",
+          "value": "C4F"
+        }
+      ]
+    },
+    {
+      "id": "knit-invert-vertical-03",
+      "label": "Top-down invertVertical with 4-col and 6-col cable spans and directional lace/increase swaps",
+      "fn": "invertVertical",
+      "args": [
+        [
+          [
+            "k",
+            "C6Fp",
+            "C6Fp",
+            "C6Fp",
+            "C6Fp",
+            "C6Fp",
+            "C6Fp",
+            "p",
+            "M1pL",
+            "p2tog",
+            "ssp",
+            "M1pR",
+            "C4Bp",
+            "C4Bp",
+            "C4Bp",
+            "C4Bp"
+          ],
+          [
+            "p",
+            "C6F",
+            "C6F",
+            "C6F",
+            "C6F",
+            "C6F",
+            "C6F",
+            "k",
+            "M1L",
+            "k2tog",
+            "ssk",
+            "M1R",
+            "C4B",
+            "C4B",
+            "C4B",
+            "C4B"
+          ],
+          [
+            "ktbl",
+            "C4F",
+            "C4F",
+            "C4F",
+            "C4F",
+            "yo",
+            "cdd",
+            "yo",
+            "ptbl",
+            "sl",
+            "C6B",
+            "C6B",
+            "C6B",
+            "C6B",
+            "C6B",
+            "C6B"
+          ],
+          [
+            "k",
+            "ssk",
+            "k2tog",
+            "p",
+            "C4Fp",
+            "C4Fp",
+            "C4Fp",
+            "C4Fp",
+            "k",
+            "C6Bp",
+            "C6Bp",
+            "C6Bp",
+            "C6Bp",
+            "C6Bp",
+            "C6Bp",
+            "no_stitch"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "k",
+          "k2tog",
+          "ssk",
+          "p",
+          "C4Bp",
+          "C4Bp",
+          "C4Bp",
+          "C4Bp",
+          "k",
+          "C6Fp",
+          "C6Fp",
+          "C6Fp",
+          "C6Fp",
+          "C6Fp",
+          "C6Fp",
+          "no_stitch"
+        ],
+        [
+          "ktbl",
+          "C4B",
+          "C4B",
+          "C4B",
+          "C4B",
+          "yo",
+          "cdd",
+          "yo",
+          "ptbl",
+          "sl",
+          "C6F",
+          "C6F",
+          "C6F",
+          "C6F",
+          "C6F",
+          "C6F"
+        ],
+        [
+          "p",
+          "C6B",
+          "C6B",
+          "C6B",
+          "C6B",
+          "C6B",
+          "C6B",
+          "k",
+          "M1R",
+          "ssk",
+          "k2tog",
+          "M1L",
+          "C4F",
+          "C4F",
+          "C4F",
+          "C4F"
+        ],
+        [
+          "k",
+          "C6Bp",
+          "C6Bp",
+          "C6Bp",
+          "C6Bp",
+          "C6Bp",
+          "C6Bp",
+          "p",
+          "M1pR",
+          "ssp",
+          "p2tog",
+          "M1pL",
+          "C4Fp",
+          "C4Fp",
+          "C4Fp",
+          "C4Fp"
+        ]
+      ],
+      "assertions": [
+        {
+          "path": "length",
+          "op": "eq",
+          "value": 4
+        },
+        {
+          "path": "0.length",
+          "op": "eq",
+          "value": 16
+        },
+        {
+          "path": "0.1",
+          "op": "eq",
+          "value": "k2tog"
+        },
+        {
+          "path": "0.2",
+          "op": "eq",
+          "value": "ssk"
+        },
+        {
+          "path": "0.4",
+          "op": "eq",
+          "value": "C4Bp"
+        },
+        {
+          "path": "0.9",
+          "op": "eq",
+          "value": "C6Fp"
+        },
+        {
+          "path": "2.1",
+          "op": "eq",
+          "value": "C6B"
+        },
+        {
+          "path": "2.9",
+          "op": "eq",
+          "value": "ssk"
+        },
+        {
+          "path": "2.10",
+          "op": "eq",
+          "value": "k2tog"
+        },
+        {
+          "path": "2.12",
+          "op": "eq",
+          "value": "C4F"
+        },
+        {
+          "path": "3.1",
+          "op": "eq",
+          "value": "C6Bp"
+        }
+      ]
+    },
+    {
+      "id": "knit-invert-ws-worked-parse-04",
+      "label": "wsWorkedNotation worked parseWrittenRows mapping p2tog<->ssk, ssp<->k2tog, M1pL<->M1R, C4Fp<->C4F, C6Bp<->C6B",
+      "fn": "parseWrittenRows",
+      "args": [
+        "Row 1 (RS): k1, C6F, p1, yo, ssk, k2tog, yo, p1, C4B, k1\nRow 2 (WS): p1, C6Bp, k1, p2tog, ssp, M1pL, M1pR, ptbl, C4Fp, p1\nRow 3 (RS): k7, p1, M1L, k2, M1R, p1, k5\nRow 4 (WS): p7, k1, p2tog, k2, ssp, k1, p5",
+        {
+          "wsWorkedNotation": "worked"
+        }
+      ],
+      "expected": [
+        [
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "p",
+          "ssk",
+          "p",
+          "p",
+          "k2tog",
+          "p",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k"
+        ],
+        [
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "p",
+          "M1R",
+          "k",
+          "k",
+          "M1L",
+          "p",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k",
+          "k"
+        ],
+        [
+          "k",
+          "C6B",
+          "C6B",
+          "C6B",
+          "C6B",
+          "C6B",
+          "C6B",
+          "p",
+          "ssk",
+          "k2tog",
+          "M1R",
+          "M1L",
+          "ktbl",
+          "C4F",
+          "C4F",
+          "C4F",
+          "C4F",
+          "k"
+        ],
+        [
+          "k",
+          "C4B",
+          "C4B",
+          "C4B",
+          "C4B",
+          "p",
+          "yo",
+          "k2tog",
+          "ssk",
+          "yo",
+          "p",
+          "C6F",
+          "C6F",
+          "C6F",
+          "C6F",
+          "C6F",
+          "C6F",
+          "k"
+        ]
+      ],
+      "assertions": [
+        {
+          "path": "length",
+          "op": "eq",
+          "value": 4
+        },
+        {
+          "path": "0.length",
+          "op": "eq",
+          "value": 18
+        },
+        {
+          "path": "0.8",
+          "op": "eq",
+          "value": "ssk"
+        },
+        {
+          "path": "0.11",
+          "op": "eq",
+          "value": "k2tog"
+        },
+        {
+          "path": "2.1",
+          "op": "eq",
+          "value": "C6B"
+        },
+        {
+          "path": "2.8",
+          "op": "eq",
+          "value": "ssk"
+        },
+        {
+          "path": "2.9",
+          "op": "eq",
+          "value": "k2tog"
+        },
+        {
+          "path": "2.10",
+          "op": "eq",
+          "value": "M1R"
+        },
+        {
+          "path": "2.11",
+          "op": "eq",
+          "value": "M1L"
+        },
+        {
+          "path": "2.12",
+          "op": "eq",
+          "value": "ktbl"
+        },
+        {
+          "path": "2.13",
+          "op": "eq",
+          "value": "C4F"
+        }
+      ]
+    },
+    {
+      "id": "knit-invert-ws-worked-rle-05",
+      "label": "wsWorkedNotation worked RLE round-trip toWrittenInstructions emitting p2tog<->ssk and 4/6-col cables",
+      "fn": "toWrittenInstructions",
+      "setup": {
+        "fn": "parseWrittenRows",
+        "args": [
+          "Row 1 (RS): k1, C6F, p1, yo, ssk, k2tog, yo, p1, C4B, k1\nRow 2 (WS): p1, C6Bp, k1, p2tog, ssp, M1pL, M1pR, ptbl, C4Fp, p1\nRow 3 (RS): k7, p1, M1L, k2, M1R, p1, k5\nRow 4 (WS): p7, k1, p2tog, k2, ssp, k1, p5",
+          {
+            "wsWorkedNotation": "worked"
+          }
+        ]
+      },
+      "args": [
+        "flat",
+        {
+          "wsWorkedNotation": "worked"
+        }
+      ],
+      "expected": "Row 1 (RS): k1, C6F, p1, yo, ssk, k2tog, yo, p1, C4B, k1\nRow 2 (WS): p1, C6Bp, k1, p2tog, ssp, M1pL, M1pR, ptbl, C4Fp, p1\nRow 3 (RS): k7, p1, M1L, k2, M1R, p1, k5\nRow 4 (WS): p7, k1, p2tog, k2, ssp, k1, p5",
+      "assertions": [
+        {
+          "path": "",
+          "op": "includes",
+          "value": "p2tog, ssp"
+        },
+        {
+          "path": "",
+          "op": "includes",
+          "value": "C6Bp"
+        },
+        {
+          "path": "",
+          "op": "includes",
+          "value": "C4Fp"
+        },
+        {
+          "path": "",
+          "op": "includes",
+          "value": "C6F"
+        },
+        {
+          "path": "",
+          "op": "includes",
+          "value": "C4B"
+        }
+      ]
+    },
+    {
+      "id": "knit-invert-knitter-aspect-selvage-06",
+      "label": "Knitter 5:7 aspect-ratio SVG preview & selvage-stripped Flat->Round conversion",
+      "fn": "renderChartSvg",
+      "setup": {
+        "fn": "flatToRound",
+        "args": [
+          [
+            [
+              "k",
+              "p",
+              "yo",
+              "k2tog",
+              "ssk",
+              "yo",
+              "p",
+              "k"
+            ],
+            [
+              "k",
+              "p",
+              "k",
+              "k",
+              "k",
+              "k",
+              "p",
+              "k"
+            ]
+          ],
+          {
+            "stripSelvage": true
+          }
+        ]
+      },
+      "args": [
+        {
+          "mode": "round",
+          "aspectRatio": "knitter",
+          "cellSize": 30
+        }
+      ],
+      "assertions": [
+        {
+          "path": "",
+          "op": "includes",
+          "value": "height=\"22\""
+        },
+        {
+          "path": "",
+          "op": "includes",
+          "value": "RS ← (All Rounds)"
+        }
+      ]
+    }
+  ]
+}
